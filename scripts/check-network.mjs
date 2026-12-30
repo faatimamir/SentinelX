@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const readJson = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
+const [manifest, network, links, bridge] = await Promise.all([
+  readJson("agent-manifest.json"),
+  readJson("sentinelx.network.json"),
+  readJson(".well-known/nsdeploy.json"),
+  readJson("bridge/agent-manifest.json")
+]);
+
+assert.equal(manifest.networks.length, 1, "publish exactly one network in this MVP");
+const published = manifest.networks[0];
+assert.equal(published.name, "sentinelx");
+assert.equal(published.front_man, "sentinelx_investigator");
+assert.equal(published.hocon, "./sentinelx.network.json");
+const agents = new Map(network.tools.map(tool => [tool.name, tool]));
+assert.ok(agents.has(published.front_man), "front agent must exist in the network");
+const front = agents.get(published.front_man);
+for (const action of manifest.actions.agentTools) {
+  assert.ok(front.tools.includes("website_" + action), "front agent must have access to website_" + action);
+  assert.ok(agents.has("website_" + action), "every website action must have a toolbox definition");
+}
+assert.ok(!JSON.stringify(network).includes("demo_mode"), "do not publish demo_mode networks");
+assert.ok(!JSON.stringify(network).includes("TODO"), "published network must not contain TODO markers");
+assert.deepEqual(links.exports.map(item => item.network), ["sentinelx"]);
+assert.deepEqual(bridge.networks.map(item => item.name), ["sentinelx"]);
+assert.equal(bridge.actions.module, "./bridge-actions.js");
+console.log("SentinelX manifest and network checks passed.");
