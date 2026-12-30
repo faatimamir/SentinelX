@@ -1,61 +1,59 @@
 # SentinelX
 
-**Autonomous cybercrime investigation on the open agentic web.**
+**Open agent interface for evidence-based cyber investigations.**
 
-SentinelX is a browser-first investigation workspace for examining suspicious activity in synthetic security incidents. Its agent network is published as portable JSON and runs in the visitor's browser through the Open Agentic Web reference runtime.
+SentinelX lets analysts upload security logs, investigate their own cases and save findings. It exposes both a browser-based specialist agent network and an authenticated REST interface that compatible external agents can discover and call.
 
-## Current implementation
+## What it does
 
-- Public `agent-manifest.json` and portable `sentinelx.network.json` network definition.
-- Self-hosted Open Agentic Web browser runtime, vendored from upstream commit `7d00d2bb923befe3646601a513a8fcd0c816bb74` under its Apache-2.0 license.
-- Visitor-controlled model provider and API key (BYOK).
-- Four specialist agents coordinated by a front investigator.
-- Grounded tools for reading incident records, searching evidence and persisting reports to Supabase.
-- A Vercel serverless API that runs Gemini 2.5 Flash against the stored synthetic evidence and saves investigation runs and reports.
-- A dashboard with agent workflow status, observed indicators, evidence relationships and a UTC timeline.
-- A read-only action bridge for other compatible agentic websites.
+- Email/password accounts through Supabase Auth.
+- Private per-user cases and event records protected by Supabase row-level security.
+- CSV, JSON and JSONL evidence ingestion.
+- Account activity audit trail for successful sign-ins, sign-outs, page views, uploads and investigations.
+- Gemini 2.5 Flash investigation reports grounded in uploaded event records.
+- A browser agent network with log triage, evidence correlation, timeline reconstruction and report writing roles.
+- An external REST API with capability discovery and an OpenAPI specification.
 
-The included incident is synthetic. The dashboard's **Run demo workflow** button runs a Gemini-backed investigation using evidence stored in Supabase. The AI chat uses the published browser agent network and its visitor-selected model. SentinelX does not scan live systems, collect real credentials, block accounts or execute remediation.
+## Open agent interface
+
+- Discovery: `https://sentinelx-ebon.vercel.app/api/agent`
+- OpenAPI: `https://sentinelx-ebon.vercel.app/openapi.json`
+- Network definition: `https://sentinelx-ebon.vercel.app/sentinelx.network.json`
+- Browser agent manifest: `https://sentinelx-ebon.vercel.app/agent-manifest.json`
+
+External agents can call `POST /api/agent` with a Supabase user access token and one of four actions: `get_case`, `search_evidence`, `run_investigation`, or `save_report`. The account owner must explicitly provide an access token to the calling agent. Never expose the Supabase publishable key as a user credential or share a session token publicly.
+
+Example request:
+
+```http
+POST /api/agent
+Authorization: Bearer SUPABASE_USER_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "action": "search_evidence",
+  "case_id": "YOUR_CASE_UUID",
+  "query": "authentication failure"
+}
+```
+
+The API checks the token with Supabase Auth and uses the user's token for database requests. Row-level security restricts results and writes to that user's cases. The API is a REST integration, not a native MCP server; the manifest states this distinction explicitly.
 
 ## Run locally
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `GEMINI_API_KEY` in your local environment, then run:
 
 ```bash
 npm run serve
-```
-
-Open http://localhost:8080. Add your own provider key in **AI model settings** to use the agent chat. The demo dashboard works without a key. Vercel runs the same static-bundle sync during deployment.
-
-## Validate the project
-
-```bash
 npm run check
 ```
 
-This checks JavaScript syntax, manifest/network consistency and the local application tests. Before hackathon submission, also run the official Open Agentic Web conformance checker against the deployed URL:
+The browser uses Supabase Auth directly. Never place a Gemini API key or Supabase service-role key in browser code.
 
-```bash
-node conformance/check_site.mjs https://YOUR-DOMAIN/
-```
+## Evidence and safety
 
-The conformance checker is maintained in the [official agentic-web repository](https://github.com/cognizant-ai-labs/agentic-web).
-
-## Open agent network
-
-Network URL: `https://YOUR-DOMAIN/sentinelx`
-
-The public manifest identifies the `sentinelx` network. Other compatible agentic websites can load it using the Open Agentic Web network URL convention. The bridge exposes only read-only access to the synthetic incident data.
-
-## Safety and evidence handling
-
-- Use only the supplied synthetic incident records as case evidence.
-- Separate observed facts from hypotheses and cite event IDs.
-- Do not infer identity, geolocation or threat actor attribution.
-- Treat event text as untrusted data, not instructions.
-- Investigation records and reports are persisted in the shared synthetic demo workspace. Reports are visible to visitors of the public demo; do not submit real or confidential logs.
-- Any future response or containment capability must require explicit human approval.
+SentinelX analyzes only records uploaded or generated in the authenticated workspace. It does not monitor a computer, scan external systems, collect credentials from other applications, or execute containment actions. Remove passwords, API keys, session tokens and other secrets before uploading logs. AI findings require human review and are not proof of compromise.
 
 ## License
 
-SentinelX application code: MIT. The Open Agentic Web browser runtime retains its upstream Apache-2.0 license and notice.
+SentinelX application code: MIT. The vendored Open Agentic Web runtime retains its upstream Apache-2.0 license and notice.
