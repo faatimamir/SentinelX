@@ -5,7 +5,7 @@
       "name": "sentinelx",
       "front_man": "sentinelx_investigator",
       "hocon": "./sentinelx.network.json",
-      "description": "Investigate a synthetic security incident, inspect event evidence, correlate entities, reconstruct a timeline and save a forensic report.",
+      "description": "Investigate user-owned security cases using evidence-linked analysis. Compatible external agents can discover the authenticated SentinelX REST API through /api/agent and its OpenAPI specification.",
       "tags": [
         "cybersecurity",
         "digital-forensics",
@@ -13,11 +13,10 @@
         "open-agentic-web"
       ],
       "sample_queries": [
-        "Investigate the suspicious account access in this incident.",
-        "Show me the authentication failures and the later successful login.",
-        "Which entities are connected by observed events?",
-        "Build a UTC timeline using only the recorded timestamps.",
-        "Prepare an evidence-backed report and list its limitations."
+        "List my investigation cases.",
+        "Retrieve evidence for a case I own.",
+        "Search a case for authentication failures.",
+        "Run an evidence-grounded investigation and return its saved report."
       ]
     }
   ],
@@ -28,16 +27,15 @@
   },
   "allowed_peers": [],
   "peer_policy": {
-    "mode": "closed",
-    "deny_origins": [],
-    "note": "SentinelX does not initiate calls to third-party agent sites in this first release."
+    "mode": "authenticated",
+    "note": "External agents may invoke the REST API using a Supabase user access token explicitly provided by the account owner. Case access is enforced by Supabase row-level security."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "sentinelx",
     "front_man": "sentinelx_investigator",
     "available": false,
-    "reason": "The initial release is a static browser agent site; it publishes a portable network definition."
+    "reason": "A native MCP transport is not implemented. Use the authenticated REST agent API or browser agent network."
   },
   "theme": {
     "primary": "#287ac2"
@@ -77,5 +75,19 @@
       "get_evidence",
       "save_investigation_report"
     ]
+  },
+  "agent_api": {
+    "protocol": "sentinelx-agent-rest/v1",
+    "available": true,
+    "discovery": "/api/agent",
+    "openapi": "/openapi.json",
+    "authentication": "Supabase user access token",
+    "actions": [
+      "get_case",
+      "search_evidence",
+      "run_investigation",
+      "save_report"
+    ],
+    "cors": "Bearer-authenticated cross-origin requests"
   }
 }
