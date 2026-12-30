@@ -5,7 +5,7 @@ try {
   const base = new URL("./", import.meta.url);
   const result = await boot("#agent-app", {
     originUrl:base.href,
-    sandboxWorkerUrl:"https://cdn.jsdelivr.net/gh/cognizant-ai-labs/agentic-web@7d00d2bb923befe3646601a513a8fcd0c816bb74/skills/agentify-website/runtime/sandbox-worker.js"
+    sandboxWorkerUrl:new URL("runtime/sandbox-worker.js", base).href
   });
   status.textContent = result.engine.byokKey
     ? "Browser agent network ready. Your selected model provider will process chat and evidence."
