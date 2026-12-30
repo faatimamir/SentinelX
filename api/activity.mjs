@@ -2,10 +2,10 @@ function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type
 function cfg(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase configuration missing");return{url:url.replace(/\/$/,""),key};}
 async function userFrom(req){const a=req.headers.authorization||"";if(!a.startsWith("Bearer "))return null;const token=a.slice(7),{url,key}=cfg();const r=await fetch(url+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}});if(!r.ok)return null;const u=await r.json();return u?.id?{id:u.id,token}:null;}
 export default async function handler(req,res){
- if(req.method!=="POST")return send(res,405,{error:"Method not allowed."});
+ if(req.method!=="POST" && req.method!=="GET")return send(res,405,{error:"Method not allowed."});
  try{
   const user=await userFrom(req);if(!user)return send(res,401,{error:"Sign in required."});
-  const body=req.body&&typeof req.body==="object"?req.body:{};
+  const {url,key}=cfg();\n  if(req.method==="GET"){const r=await fetch(url+"/rest/v1/sentinelx_activity?select=id,event_type,occurred_at,source_ip,metadata&order=occurred_at.desc&limit=100",{headers:{apikey:key,Authorization:"Bearer "+user.token}});const rows=await r.json();if(!r.ok)return send(res,500,{error:"Could not load activity."});return send(res,200,{activity:rows});}\n  const body=req.body&&typeof req.body==="object"?req.body:{};
   const allowed=new Set(["login_success","logout","page_view","case_created","evidence_uploaded","investigation_started","investigation_completed","report_exported","resource_accessed","password_reset_requested"]);
   if(!allowed.has(body.event_type))return send(res,400,{error:"Unsupported activity event."});
   const {url,key}=cfg();
