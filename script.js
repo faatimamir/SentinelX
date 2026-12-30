@@ -39,7 +39,7 @@ export const App = {
       const report = { id:"RPT-" + String(savedReports.length + 1).padStart(3,"0"), created_at:new Date().toISOString(), title:String(args.title || "Investigation report"), summary:args.summary.trim(), findings:Array.isArray(args.findings) ? args.findings : [], limitations:String(args.limitations || "Based only on the supplied synthetic demo records.") };
       savedReports.unshift(report);
       investigationState = "Report saved";
-      window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:report }));
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:report }));
       return { ok:true, report };
     },
     listReports() { return [...savedReports]; },
@@ -92,5 +92,7 @@ function renderReport(report) {
   target.innerHTML = '<h4>' + escapeHtml(report.title) + '</h4><p>' + escapeHtml(report.summary) + '</p><h4>Findings</h4><ul>' + report.findings.map(x => '<li>' + escapeHtml(String(x)) + '</li>').join("") + '</ul><p><b>Limitations:</b> ' + escapeHtml(report.limitations) + '</p><small>' + escapeHtml(report.id) + ' · ' + escapeHtml(report.created_at) + '</small>';
 }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-el("run-investigation")?.addEventListener("click", runDemoInvestigation);
-window.addEventListener("sentinelx:report", event => renderReport(event.detail));
+if (typeof document !== "undefined") {
+  el("run-investigation")?.addEventListener("click", runDemoInvestigation);
+  window.addEventListener("sentinelx:report", event => renderReport(event.detail));
+}
