@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SentinelX — browser-based cybercrime investigation with an open agent network.">
+  <meta name="theme-color" content="#0b1220">
+  <title>SentinelX — Cyber Investigation Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="SentinelX home"><span class="brand-mark">S</span><span>sentinel<span class="brand-x">x</span><small>OPEN CYBER INVESTIGATION</small></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+        <a class="nav-item" href="#evidence"><span>⌘</span> Evidence graph</a>
+        <a class="nav-item" href="#timeline"><span>◷</span> Attack timeline</a>
+        <a class="nav-item" href="#reports"><span>▤</span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="network-card"><span class="pulse"></span><div><b>Open agent network</b><small>Published · Browser runtime</small></div></div>
+        <a class="side-link" href="https://github.com/cognizant-ai-labs/agentic-web" target="_blank" rel="noreferrer">Open Agentic Web spec ↗</a>
+        <a class="side-link" href="https://github.com/faatimamir/SentinelX" target="_blank" rel="noreferrer">GitHub repository ↗</a>
+      </div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="topbar">
+        <div><div class="eyebrow">SECURITY OPERATIONS / INVESTIGATIONS</div><h1>Investigation overview</h1></div>
+        <div class="top-actions"><span class="env-pill"><i></i> DEMO ENVIRONMENT</span><button class="avatar" title="Analyst profile">FM</button></div>
+      </header>
+
+      <section class="case-banner">
+        <div class="case-copy"><div class="case-kicker"><span class="dot-red"></span> ACTIVE INVESTIGATION <span class="case-id">CASE SX-2026-014</span></div><h2>Suspicious account access</h2><p>Repeated authentication failures followed by an unusual successful login and data access.</p><div class="case-meta"><span>◷ 30 Dec 2026</span><span>▣ Synthetic incident dataset</span><span>⌖ Internal demo</span></div></div>
+        <button class="primary-btn" id="run-investigation"><span>✦</span> Run investigation</button>
+      </section>
+
+      <section class="metric-grid" aria-label="Incident summary">
+        <article class="metric"><div class="metric-head">EVENTS ANALYSED <span>↗</span></div><div class="metric-value" id="event-count">24</div><div class="metric-foot">From the selected incident</div></article>
+        <article class="metric"><div class="metric-head">OBSERVED INDICATORS <span>⌁</span></div><div class="metric-value" id="indicator-count">6</div><div class="metric-foot">IPs, accounts and resources</div></article>
+        <article class="metric"><div class="metric-head">TIMELINE EVENTS <span>◷</span></div><div class="metric-value" id="timeline-count">8</div><div class="metric-foot">Ordered from source timestamps</div></article>
+        <article class="metric"><div class="metric-head">INVESTIGATION STATUS <span>●</span></div><div class="metric-value status-value" id="investigation-status">Ready</div><div class="metric-foot" id="investigation-foot">Waiting for analyst request</div></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel agents-panel">
+          <div class="panel-head"><div><div class="eyebrow">MULTI-AGENT WORKFLOW</div><h3>Investigation team</h3></div><span class="tiny-tag" id="agent-state">IDLE</span></div>
+          <div class="agent-list">
+            <div class="agent-row" data-agent="triage"><span class="agent-icon blue">⌕</span><div><b>Log triage</b><small>Reviews authentication and access events</small></div><span class="agent-status">Ready</span></div>
+            <div class="agent-row" data-agent="correlate"><span class="agent-icon violet">⌘</span><div><b>Evidence correlator</b><small>Connects entities across event records</small></div><span class="agent-status">Ready</span></div>
+            <div class="agent-row" data-agent="timeline"><span class="agent-icon amber">◷</span><div><b>Timeline analyst</b><small>Orders observed activity by timestamp</small></div><span class="agent-status">Ready</span></div>
+            <div class="agent-row" data-agent="report"><span class="agent-icon green">▤</span><div><b>Report writer</b><small>Produces an evidence-linked summary</small></div><span class="agent-status">Ready</span></div>
+          </div>
+          <div class="agent-log" id="agent-log"><span class="log-time">SYSTEM</span> Investigation agents are standing by.</div>
+        </article>
+
+        <article class="panel findings-panel">
+          <div class="panel-head"><div><div class="eyebrow">INITIAL SIGNALS</div><h3>Observed indicators</h3></div><span class="tiny-tag neutral">SYNTHETIC</span></div>
+          <div class="indicator-list" id="indicator-list">
+            <div class="indicator"><span class="indicator-kind">IP</span><div><b>198.51.100.24</b><small>Source of repeated login failures</small></div><span class="risk high">HIGH</span></div>
+            <div class="indicator"><span class="indicator-kind user-kind">ID</span><div><b>analyst.demo</b><small>Account with unusual sign-in</small></div><span class="risk medium">MED</span></div>
+            <div class="indicator"><span class="indicator-kind host-kind">HOST</span><div><b>workstation-07</b><small>Endpoint in access records</small></div><span class="risk low">LOW</span></div>
+            <div class="indicator"><span class="indicator-kind file-kind">OBJ</span><div><b>/finance/archive.zip</b><small>Resource accessed after login</small></div><span class="risk medium">MED</span></div>
+          </div>
+          <p class="panel-note">Indicators are taken from the demo evidence. Risk labels are triage hints, not proof of compromise.</p>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid">
+        <article class="panel graph-panel" id="evidence">
+          <div class="panel-head"><div><div class="eyebrow">ENTITY RELATIONSHIPS</div><h3>Evidence graph</h3></div><span class="graph-legend"><i></i> Observed link</span></div>
+          <div class="graph-wrap">
+            <svg viewBox="0 0 620 270" role="img" aria-label="Evidence graph showing a source IP, user, workstation, and accessed resource connected by observed events">
+              <defs><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+              <g class="edges"><path d="M125 92 L285 65"/><path d="M125 92 L285 190"/><path d="M285 65 L475 130"/><path d="M285 190 L475 130"/></g>
+              <g class="nodes"><g class="node ip-node" transform="translate(125 92)"><circle r="34"/><text y="-2">IP</text><text class="sub" y="13">198.51.100.24</text></g><g class="node user-node" transform="translate(285 65)"><circle r="34"/><text y="-2">USER</text><text class="sub" y="13">analyst.demo</text></g><g class="node host-node" transform="translate(285 190)"><circle r="34"/><text y="-2">HOST</text><text class="sub" y="13">workstation-07</text></g><g class="node file-node" transform="translate(475 130)"><circle r="34"/><text y="-2">FILE</text><text class="sub" y="13">archive.zip</text></g></g>
+            </svg>
+          </div>
+          <div class="graph-caption">Connections represent relationships found in the supplied event records.</div>
+        </article>
+        <article class="panel timeline-panel" id="timeline">
+          <div class="panel-head"><div><div class="eyebrow">SEQUENCE OF EVENTS</div><h3>Attack timeline</h3></div><span class="tiny-tag neutral">UTC</span></div>
+          <div class="timeline" id="timeline-list">
+            <div class="timeline-item"><time>08:41:12</time><i class="tl-dot red"></i><div><b>Authentication failures begin</b><small>Multiple rejected attempts · 198.51.100.24</small></div></div>
+            <div class="timeline-item"><time>08:43:09</time><i class="tl-dot red"></i><div><b>Repeated login attempts</b><small>Account analyst.demo · 7 failures</small></div></div>
+            <div class="timeline-item"><time>08:44:31</time><i class="tl-dot amber"></i><div><b>Successful authentication</b><small>New source IP · session created</small></div></div>
+            <div class="timeline-item"><time>08:46:02</time><i class="tl-dot blue"></i><div><b>Archive accessed</b><small>/finance/archive.zip · read event</small></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel report-panel" id="reports">
+        <div class="panel-head"><div><div class="eyebrow">INVESTIGATION OUTPUT</div><h3>Forensic report</h3></div><span class="tiny-tag neutral" id="report-state">NOT GENERATED</span></div>
+        <div class="report-empty" id="report-content"><div class="report-symbol">▤</div><div><b>No report generated yet</b><p>Run an investigation to produce a summary grounded in the supplied evidence.</p></div></div>
+      </section>
+
+      <section class="assistant-section" id="assistant">
+        <div class="assistant-heading"><div><div class="eyebrow">ASK THE INVESTIGATION NETWORK</div><h2>Talk to SentinelX</h2><p>Ask the agents to inspect the demo incident, connect evidence, or explain the timeline.</p></div><span class="open-badge"><i></i> OPEN AGENT NETWORK</span></div>
+        <p class="assistant-note">Your messages and the evidence returned by this page are sent to the AI provider you select. Add your provider key in AI model settings. The incident data is synthetic.</p>
+        <p id="assistant-status" role="status">Loading browser agent runtime…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+      <footer><span>SENTINELX · OPEN CYBER INVESTIGATION</span><span>Demo data only · No live scanning or automated response</span></footer>
+    </main>
+  </div>
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>
