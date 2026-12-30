@@ -17,15 +17,31 @@ test("evidence search returns source records without changing them", () => {
   assert.equal(App.page.getEvidence({ query:"not-present-in-demo" }).length, 0);
 });
 
-test("report saving rejects empty summaries and stores valid reports locally", () => {
-  assert.equal(App.page.saveReport({ summary:" " }).ok, false);
-  const result = App.page.saveReport({
+test("report saving validates input and persists through the API", async () => {
+  const invalid = await App.page.saveReport({ summary:" " });
+  assert.equal(invalid.ok, false);
+
+  const originalFetch = globalThis.fetch;
+  const report = {
+    id:"report-test-001",
     title:"Demo review",
     summary:"Five authentication failures preceded a successful login from a different source IP.",
     findings:["EV-001 to EV-005 record authentication failures.", "EV-006 records a successful login."],
-    limitations:"Synthetic records only; no identity or attribution established."
+    limitations:"Synthetic records only; no identity or attribution established.",
+    created_at:"2026-12-30T09:00:00.000Z"
+  };
+  globalThis.fetch = async (_url, options = {}) => ({
+    ok:true,
+    json:async () => options.method === "POST" ? { ok:true, report } : { reports:[report] }
   });
-  assert.equal(result.ok, true);
-  assert.equal(result.report.id, "RPT-001");
-  assert.equal(App.page.listReports().length, 1);
+  try {
+    const result = await App.page.saveReport(report);
+    assert.equal(result.ok, true);
+    assert.equal(result.report.id, "report-test-001");
+    const reports = await App.page.listReports();
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].id, "report-test-001");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
