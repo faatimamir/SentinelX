@@ -1,0 +1,61 @@
+{
+  "brand": "SentinelX Cyber Investigation",
+  "networks": [{
+    "name": "sentinelx",
+    "front_man": "sentinelx_investigator",
+    "hocon": "./sentinelx.network.json",
+    "description": "Investigate a synthetic security incident, inspect event evidence, correlate entities, reconstruct a timeline and save a forensic report.",
+    "tags": ["cybersecurity", "digital-forensics", "incident-response", "open-agentic-web"],
+    "sample_queries": [
+      "Investigate the suspicious account access in this incident.",
+      "Show me the authentication failures and the later successful login.",
+      "Which entities are connected by observed events?",
+      "Build a UTC timeline using only the recorded timestamps.",
+      "Prepare an evidence-backed report and list its limitations."
+    ]
+  }],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "SentinelX does not initiate calls to third-party agent sites in this first release."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sentinelx",
+    "front_man": "sentinelx_investigator",
+    "available": false,
+    "reason": "The initial release is a static browser agent site; it publishes a portable network definition."
+  },
+  "theme": { "primary": "#287ac2" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{
+      "network": "sentinelx",
+      "front_man": "sentinelx_investigator",
+      "aliases": ["sentinelx", "sentinelx_investigator"],
+      "url": "sentinelx"
+    }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_incident_state", "get_evidence", "save_investigation_report"]
+  }
+}
