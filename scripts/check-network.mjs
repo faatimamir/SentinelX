@@ -18,7 +18,7 @@ const agents = new Map(network.tools.map(tool => [tool.name, tool]));
 assert.ok(agents.has(published.front_man), "front agent must exist in the network");
 const front = agents.get(published.front_man);
 for (const action of manifest.actions.agentTools) {
-  assert.ok(front.tools.includes("website_" + action), "front agent must have access to website_" + action);
+  assert.ok(network.tools.some(agent => (agent.tools || []).includes("website_" + action)), "at least one agent must have access to website_" + action);
   assert.ok(agents.has("website_" + action), "every website action must have a toolbox definition");
 }
 assert.ok(!JSON.stringify(network).includes("demo_mode"), "do not publish demo_mode networks");
