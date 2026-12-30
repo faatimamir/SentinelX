@@ -1,6 +1,7 @@
 const SUPABASE_URL="https://mijajipvnssqcfjbeton.supabase.co";
 const SUPABASE_KEY="sb_publishable_uGpNv-IpZasIUGirSjCFUQ_5uP6Z8bV";
-const SESSION_KEY="sentinelx.auth.session";\nconst FAILED_KEY="sentinelx.failed.signins";
+const SESSION_KEY="sentinelx.auth.session";
+const FAILED_KEY="sentinelx.failed.signins";
 let session=null, cases=[], selectedCase=null, selectedEvents=[], currentReports=[];
 const $=id=>document.getElementById(id);
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
