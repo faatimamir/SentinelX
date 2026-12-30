@@ -1,8 +1,10 @@
+import { App, setAgentContext } from "./agent-tools.js";
 const SUPABASE_URL="https://mijajipvnssqcfjbeton.supabase.co";
 const SUPABASE_KEY="sb_publishable_uGpNv-IpZasIUGirSjCFUQ_5uP6Z8bV";
 const SESSION_KEY="sentinelx.auth.session";
 const FAILED_KEY="sentinelx.failed.signins";
 let session=null, cases=[], selectedCase=null, selectedEvents=[], currentReports=[];
+setAgentContext({getSelectedCase:()=>selectedCase,getSelectedEvents:()=>selectedEvents,api});
 const $=id=>document.getElementById(id);
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showAuth(message="",mode="signin"){ $("auth-screen").hidden=false;$("app-shell").hidden=true;$("auth-title").textContent=mode==="signup"?"Create your account":"Sign in to SentinelX";$("auth-submit").textContent=mode==="signup"?"Create account":"Sign in";$("auth-toggle").textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create an account";$("auth-message").textContent=message;$("auth-form").dataset.mode=mode;}
@@ -27,13 +29,3 @@ $("auth-form").addEventListener("submit",async e=>{e.preventDefault();const mode
 $("auth-toggle").addEventListener("click",()=>showAuth("",$("auth-form").dataset.mode==="signup"?"signin":"signup"));
 $("sign-out").addEventListener("click",async()=>{await track("logout");try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:authHeaders()});}catch{}saveSession(null);session=null;selectedCase=null;showAuth("You have signed out.");});
 $("upload-form").addEventListener("submit",uploadCase);$("run-investigation").addEventListener("click",investigate);$("refresh-cases").addEventListener("click",()=>Promise.all([loadCases(),loadActivity()]));$("new-case-btn").addEventListener("click",()=>$("case-title").focus());start();
-
-// Browser tools exposed to the published Open Agentic Web network.
-// They are scoped to the signed-in analyst's currently selected case.
-export const App = {
- page: {
-  getIncidentState(){return selectedCase?{case_id:selectedCase.id,title:selectedCase.title,source_filename:selectedCase.source_filename,event_count:selectedEvents.length,events:selectedEvents,investigation_status:"ready"}:{case_id:null,message:"No case selected. Ask the analyst to select or upload a case first.",event_count:0,events:[],entities:[]};},
-  getEvidence(args={}){const q=String(args.query||"").toLowerCase(),type=String(args.event_type||"").toLowerCase();return selectedEvents.filter(e=>(!q||JSON.stringify(e).toLowerCase().includes(q))&&(!type||String(e.event_type).toLowerCase()===type));},
-  async saveReport(args){if(!selectedCase)return{ok:false,reason:"No case is selected."};try{const data=await api("/api/investigate",{method:"POST",body:JSON.stringify({action:"save_report",case_id:selectedCase.id,report:args})});return{ok:true,report:data.report};}catch(e){return{ok:false,reason:e.message};}}
- }
-};
