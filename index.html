@@ -68,8 +68,14 @@
    <div class="panel-head"><div><div class="eyebrow">GEMINI ANALYSIS</div><h3>Investigation report</h3></div><span class="tiny-tag neutral" id="report-state">NO REPORT</span></div>
    <div id="report-content" class="empty-state">Run an investigation on one of your uploaded cases to generate a report.</div>
   </section>
+  <section class="assistant-section" id="assistant">
+   <div class="assistant-heading"><div><div class="eyebrow">OPEN AGENT INVESTIGATION NETWORK</div><h2>Ask SentinelX</h2><p>Specialist agents can inspect the currently selected case and prepare evidence-linked findings.</p></div><span class="open-badge"><i></i> NETWORK AVAILABLE</span></div>
+   <p class="assistant-note">The browser agent network uses the model provider you select in its settings. It can access only the case selected in this signed-in workspace.</p>
+   <p id="assistant-status" role="status">Loading investigation network…</p>
+   <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+  </section>
   <footer><span>SENTINELX · PRIVATE CYBER INVESTIGATION</span><span>Evidence is limited to files and events you provide · Human review required</span></footer>
  </main>
 </div>
-<script type="module" src="script.js"></script>
+<script type="module" src="script.js"></script><script type="module" src="site.js"></script>
 </body></html>
