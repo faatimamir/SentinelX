@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 
 const readJson = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
 const [manifest, network, links, bridge] = await Promise.all([
@@ -14,6 +15,10 @@ const published = manifest.networks[0];
 assert.equal(published.name, "sentinelx");
 assert.equal(published.front_man, "sentinelx_investigator");
 assert.equal(published.hocon, "./sentinelx.network.json");
+const graph = new AgentNetwork(network, "sentinelx");
+const validation = validateNetwork(graph);
+assert.deepEqual(validation.errors, [], "Open Agentic Web runtime validator must accept the network");
+assert.equal(graph.findFrontMan(), "sentinelx_investigator");
 const agents = new Map(network.tools.map(tool => [tool.name, tool]));
 assert.ok(agents.has(published.front_man), "front agent must exist in the network");
 const front = agents.get(published.front_man);
