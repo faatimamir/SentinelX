@@ -33,13 +33,13 @@
       </header>
 
       <section class="case-banner">
-        <div class="case-copy"><div class="case-kicker"><span class="dot-red"></span> ACTIVE INVESTIGATION <span class="case-id">CASE SX-2026-014</span></div><h2>Suspicious account access</h2><p>Repeated authentication failures followed by an unusual successful login and data access.</p><div class="case-meta"><span>◷ 30 Dec 2026</span><span>▣ Synthetic incident dataset</span><span>⌖ Internal demo</span></div></div>
-        <button class="primary-btn" id="run-investigation"><span>✦</span> Run investigation</button>
+        <div class="case-copy"><div class="case-kicker"><span class="dot-red"></span> ACTIVE INVESTIGATION <span class="case-id">CASE SX-2026-014</span></div><h2>Suspicious account access</h2><p>Repeated authentication failures followed by a successful login from a second source IP and a recorded file read.</p><div class="case-meta"><span>◷ 30 Dec 2026</span><span>▣ Synthetic incident dataset</span><span>⌖ Internal demo</span></div></div>
+        <button class="primary-btn" id="run-investigation"><span>✦</span> Run demo workflow</button>
       </section>
 
       <section class="metric-grid" aria-label="Incident summary">
-        <article class="metric"><div class="metric-head">EVENTS ANALYSED <span>↗</span></div><div class="metric-value" id="event-count">24</div><div class="metric-foot">From the selected incident</div></article>
-        <article class="metric"><div class="metric-head">OBSERVED INDICATORS <span>⌁</span></div><div class="metric-value" id="indicator-count">6</div><div class="metric-foot">IPs, accounts and resources</div></article>
+        <article class="metric"><div class="metric-head">EVENTS ANALYSED <span>↗</span></div><div class="metric-value" id="event-count">8</div><div class="metric-foot">From the selected incident</div></article>
+        <article class="metric"><div class="metric-head">OBSERVED INDICATORS <span>⌁</span></div><div class="metric-value" id="indicator-count">5</div><div class="metric-foot">IPs, accounts and resources</div></article>
         <article class="metric"><div class="metric-head">TIMELINE EVENTS <span>◷</span></div><div class="metric-value" id="timeline-count">8</div><div class="metric-foot">Ordered from source timestamps</div></article>
         <article class="metric"><div class="metric-head">INVESTIGATION STATUS <span>●</span></div><div class="metric-value status-value" id="investigation-status">Ready</div><div class="metric-foot" id="investigation-foot">Waiting for analyst request</div></article>
       </section>
@@ -60,7 +60,7 @@
           <div class="panel-head"><div><div class="eyebrow">INITIAL SIGNALS</div><h3>Observed indicators</h3></div><span class="tiny-tag neutral">SYNTHETIC</span></div>
           <div class="indicator-list" id="indicator-list">
             <div class="indicator"><span class="indicator-kind">IP</span><div><b>198.51.100.24</b><small>Source of repeated login failures</small></div><span class="risk high">HIGH</span></div>
-            <div class="indicator"><span class="indicator-kind user-kind">ID</span><div><b>analyst.demo</b><small>Account with unusual sign-in</small></div><span class="risk medium">MED</span></div>
+            <div class="indicator"><span class="indicator-kind user-kind">ID</span><div><b>203.0.113.77</b><small>Source IP on successful login</small></div><span class="risk medium">MED</span></div><div class="indicator"><span class="indicator-kind user-kind">USER</span><div><b>analyst.demo</b><small>Account in authentication and access records</small></div><span class="risk medium">MED</span></div>
             <div class="indicator"><span class="indicator-kind host-kind">HOST</span><div><b>workstation-07</b><small>Endpoint in access records</small></div><span class="risk low">LOW</span></div>
             <div class="indicator"><span class="indicator-kind file-kind">OBJ</span><div><b>/finance/archive.zip</b><small>Resource accessed after login</small></div><span class="risk medium">MED</span></div>
           </div>
@@ -72,10 +72,9 @@
         <article class="panel graph-panel" id="evidence">
           <div class="panel-head"><div><div class="eyebrow">ENTITY RELATIONSHIPS</div><h3>Evidence graph</h3></div><span class="graph-legend"><i></i> Observed link</span></div>
           <div class="graph-wrap">
-            <svg viewBox="0 0 620 270" role="img" aria-label="Evidence graph showing a source IP, user, workstation, and accessed resource connected by observed events">
-              <defs><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-              <g class="edges"><path d="M125 92 L285 65"/><path d="M125 92 L285 190"/><path d="M285 65 L475 130"/><path d="M285 190 L475 130"/></g>
-              <g class="nodes"><g class="node ip-node" transform="translate(125 92)"><circle r="34"/><text y="-2">IP</text><text class="sub" y="13">198.51.100.24</text></g><g class="node user-node" transform="translate(285 65)"><circle r="34"/><text y="-2">USER</text><text class="sub" y="13">analyst.demo</text></g><g class="node host-node" transform="translate(285 190)"><circle r="34"/><text y="-2">HOST</text><text class="sub" y="13">workstation-07</text></g><g class="node file-node" transform="translate(475 130)"><circle r="34"/><text y="-2">FILE</text><text class="sub" y="13">archive.zip</text></g></g>
+            <svg viewBox="0 0 620 270" role="img" aria-label="Evidence graph connecting two source IPs, one user, a workstation and a file resource using event records">
+              <g class="edges"><path d="M105 72 L285 72"/><path d="M105 72 L285 195"/><path d="M105 198 L285 72"/><path d="M105 198 L285 195"/><path d="M285 72 L500 135"/><path d="M285 195 L500 135"/></g>
+              <g class="nodes"><g class="node ip-node" transform="translate(105 72)"><circle r="34"/><text y="-2">IP</text><text class="sub" y="13">198.51.100.24</text></g><g class="node ip-node" transform="translate(105 198)"><circle r="34"/><text y="-2">IP</text><text class="sub" y="13">203.0.113.77</text></g><g class="node user-node" transform="translate(285 72)"><circle r="34"/><text y="-2">USER</text><text class="sub" y="13">analyst.demo</text></g><g class="node host-node" transform="translate(285 195)"><circle r="34"/><text y="-2">HOST</text><text class="sub" y="13">workstation-07</text></g><g class="node file-node" transform="translate(500 135)"><circle r="34"/><text y="-2">FILE</text><text class="sub" y="13">archive.zip</text></g></g>
             </svg>
           </div>
           <div class="graph-caption">Connections represent relationships found in the supplied event records.</div>
@@ -83,10 +82,14 @@
         <article class="panel timeline-panel" id="timeline">
           <div class="panel-head"><div><div class="eyebrow">SEQUENCE OF EVENTS</div><h3>Attack timeline</h3></div><span class="tiny-tag neutral">UTC</span></div>
           <div class="timeline" id="timeline-list">
-            <div class="timeline-item"><time>08:41:12</time><i class="tl-dot red"></i><div><b>Authentication failures begin</b><small>Multiple rejected attempts · 198.51.100.24</small></div></div>
-            <div class="timeline-item"><time>08:43:09</time><i class="tl-dot red"></i><div><b>Repeated login attempts</b><small>Account analyst.demo · 7 failures</small></div></div>
-            <div class="timeline-item"><time>08:44:31</time><i class="tl-dot amber"></i><div><b>Successful authentication</b><small>New source IP · session created</small></div></div>
-            <div class="timeline-item"><time>08:46:02</time><i class="tl-dot blue"></i><div><b>Archive accessed</b><small>/finance/archive.zip · read event</small></div></div>
+            <div class="timeline-item"><time>08:41:12</time><i class="tl-dot red"></i><div><b>Authentication failure · EV-001</b><small>analyst.demo · 198.51.100.24</small></div></div>
+            <div class="timeline-item"><time>08:41:44</time><i class="tl-dot red"></i><div><b>Authentication failure · EV-002</b><small>Invalid password</small></div></div>
+            <div class="timeline-item"><time>08:42:10</time><i class="tl-dot red"></i><div><b>Authentication failure · EV-003</b><small>Invalid password</small></div></div>
+            <div class="timeline-item"><time>08:42:52</time><i class="tl-dot red"></i><div><b>Authentication failure · EV-004</b><small>Invalid password</small></div></div>
+            <div class="timeline-item"><time>08:43:09</time><i class="tl-dot red"></i><div><b>Authentication failure · EV-005</b><small>Fifth rejected attempt in this record set</small></div></div>
+            <div class="timeline-item"><time>08:44:31</time><i class="tl-dot amber"></i><div><b>Successful login · EV-006</b><small>analyst.demo · 203.0.113.77</small></div></div>
+            <div class="timeline-item"><time>08:45:12</time><i class="tl-dot blue"></i><div><b>Session created · EV-007</b><small>workstation-07</small></div></div>
+            <div class="timeline-item"><time>08:46:02</time><i class="tl-dot blue"></i><div><b>File read · EV-008</b><small>/finance/archive.zip</small></div></div>
           </div>
         </article>
       </section>
