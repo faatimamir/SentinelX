@@ -8,6 +8,6 @@
     "check:json": "node --check script.js && node --check site-actions.js && node --check site.js && node --check scripts/check-network.mjs",
     "check:network": "node scripts/check-network.mjs",
     "test": "node --test",
-    "check": "npm run check:json && npm run check:network && npm test"
+    "check": "npm run check:json && npm run check:network && npm test && npm test"
   }
 }
