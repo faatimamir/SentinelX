@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "serve": "node server.mjs",
-    "check:json": "node --check script.js && node --check site-actions.js && node --check site.js && node --check scripts/check-network.mjs",
+    "check:json": "node --check script.js && node --check site-actions.js && node --check site.js && node --check scripts/check-network.mjs && node --check scripts/sync-public.mjs && node --check scripts/check-public.mjs",
     "check:network": "node scripts/check-network.mjs",
     "test": "node --test",
-    "check": "npm run check:json && npm run check:network && npm test"
+    "check": "npm run check:json && npm run build && npm run check:network && npm run check:public && npm test",
+    "build": "node scripts/sync-public.mjs",
+    "check:public": "node scripts/check-public.mjs"
   }
 }
