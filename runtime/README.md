@@ -1,9 +1,10 @@
-# Browser runtime
+# Open Agentic Web browser runtime
 
-SentinelX currently loads the Open Agentic Web reference runtime from the upstream
-agentic-web repository through jsDelivr. The application does not modify the runtime.
-For production hardening, vendor the complete runtime directory at a pinned upstream
-commit and run the official conformance checker before submission.
+This directory contains the browser runtime from the official Open Agentic Web project.
 
-Upstream: https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website/runtime
-License: Apache-2.0 (upstream runtime).
+- Upstream repository: https://github.com/cognizant-ai-labs/agentic-web
+- Source directory: `skills/agentify-website/runtime`
+- Vendored upstream commit: `7d00d2bb923befe3646601a513a8fcd0c816bb74`
+- License: Apache-2.0 (see `LICENSE.txt`).
+
+SentinelX uses this runtime without modifying its orchestration or browser execution code. Local agent capabilities are registered in `../site-actions.js`.
