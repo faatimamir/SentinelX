@@ -48,9 +48,7 @@ export const App = {
       });
       const data = await response.json();
       if (!response.ok || !data.ok) return { ok:false, reason:data.error || "Could not save report." };
-      for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Complete");
-    for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Complete");
-    savedReports.unshift(data.report);
+      savedReports.unshift(data.report);
       investigationState = "Report saved";
       if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:data.report }));
       return { ok:true, report:data.report };
@@ -117,6 +115,7 @@ async function runDemoInvestigation() {
     });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Investigation failed.");
+    for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Complete");
     savedReports.unshift(data.report);
     App.page.setInvestigationState("Complete");
     el("investigation-status").textContent = "Complete";
