@@ -34,15 +34,37 @@ export const App = {
       const eventType = String(args.event_type || "").toLowerCase();
       return incident.events.filter(e => (!query || JSON.stringify(e).toLowerCase().includes(query)) && (!eventType || e.type.toLowerCase() === eventType));
     },
-    saveReport(args) {
+    async saveReport(args) {
       if (!args || typeof args.summary !== "string" || !args.summary.trim()) return { ok:false, reason:"A non-empty report summary is required." };
-      const report = { id:"RPT-" + String(savedReports.length + 1).padStart(3,"0"), created_at:new Date().toISOString(), title:String(args.title || "Investigation report"), summary:args.summary.trim(), findings:Array.isArray(args.findings) ? args.findings : [], limitations:String(args.limitations || "Based only on the supplied synthetic demo records.") };
-      savedReports.unshift(report);
+      const response = await fetch("/api/investigate", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ action:"save_report", report:{
+          title:String(args.title || "Investigation report"),
+          summary:args.summary.trim(),
+          findings:Array.isArray(args.findings) ? args.findings : [],
+          limitations:String(args.limitations || "Based only on the supplied synthetic demo records.")
+        }})
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) return { ok:false, reason:data.error || "Could not save report." };
+      savedReports.unshift(data.report);
       investigationState = "Report saved";
-      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:report }));
-      return { ok:true, report };
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:data.report }));
+      return { ok:true, report:data.report };
     },
-    listReports() { return [...savedReports]; },
+    async listReports() {
+      try {
+        const response = await fetch("/api/investigate");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load reports.");
+        savedReports = data.reports || [];
+        return [...savedReports];
+      } catch (error) {
+        console.warn("SentinelX reports could not be loaded:", error);
+        return [...savedReports];
+      }
+    },
     setInvestigationState(value) { investigationState = value; },
   }
 };
@@ -60,39 +82,76 @@ function setAgent(name, state) {
   if (state === "Complete") row.classList.add("done");
   row.querySelector(".agent-status").textContent = state;
 }
-function delay(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function renderReport(report) {
+  if (!report) return;
+  const target = el("report-content");
+  el("report-state").textContent = "SAVED TO SUPABASE";
+  target.className = "report-body";
+  target.innerHTML = '<h4>' + escapeHtml(report.title) + '</h4><p>' + escapeHtml(report.summary) + '</p><h4>Findings</h4><ul>' + (report.findings || []).map(x => '<li>' + escapeHtml(String(x)) + '</li>').join("") + '</ul><p><b>Limitations:</b> ' + escapeHtml(report.limitations) + '</p><small>' + escapeHtml(report.id) + ' · ' + escapeHtml(report.created_at) + '</small>';
+  const count = el("report-count");
+  if (count) count.textContent = String(savedReports.length);
+}
+function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
 async function runDemoInvestigation() {
   const button = el("run-investigation");
   if (button.disabled) return;
   button.disabled = true;
   el("investigation-status").textContent = "Running";
-  el("investigation-foot").textContent = "Reviewing synthetic evidence";
+  el("investigation-foot").textContent = "Gemini is analysing stored evidence";
   el("agent-state").textContent = "RUNNING";
+  el("assistant-status").textContent = "Investigation in progress. Gemini is reviewing the Supabase evidence.";
   App.page.setInvestigationState("Running");
   const steps = [
-    ["triage","Log triage","Reviewing 8 source events and grouping authentication activity."],
-    ["correlate","Evidence correlator","Linking IP addresses, account, endpoint and accessed resource."],
-    ["timeline","Timeline analyst","Ordering events by their recorded UTC timestamps."],
-    ["report","Report writer","Preparing a concise evidence-backed summary."]
+    ["triage","Log triage","Reviewing authentication and access events."],
+    ["correlate","Evidence correlator","Correlating source IPs, account, endpoint and resource."],
+    ["timeline","Timeline analyst","Reconstructing the UTC event sequence."],
+    ["report","Report writer","Preparing an evidence-backed forensic report."]
   ];
-  for (const [key,name,message] of steps) {
-    setAgent(key,"Running"); log(name + ": " + message); await delay(700); setAgent(key,"Complete");
+  try {
+    for (const [key,name,message] of steps) {
+      setAgent(key,"Running");
+      log(name + ": " + message);
+      if (key !== "report") await new Promise(resolve => setTimeout(resolve, 350));
+      setAgent(key,"Complete");
+    }
+    const response = await fetch("/api/investigate", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({
+        action:"investigate",
+        request:"Investigate this incident. Explain the suspicious activity, identify connected entities, reconstruct the timeline and prepare a forensic report. Cite the event IDs."
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Investigation failed.");
+    savedReports.unshift(data.report);
+    App.page.setInvestigationState("Complete");
+    el("investigation-status").textContent = "Complete";
+    el("investigation-foot").textContent = "Gemini analysis saved to Supabase";
+    el("agent-state").textContent = "COMPLETE";
+    renderReport(data.report);
+    log("Gemini investigation completed. Report saved to Supabase.");
+    el("assistant-status").textContent = "Gemini investigation complete. Report and execution record are saved in Supabase.";
+  } catch (error) {
+    App.page.setInvestigationState("Failed");
+    el("investigation-status").textContent = "Failed";
+    el("investigation-foot").textContent = "Check configuration and retry";
+    el("agent-state").textContent = "FAILED";
+    log("Investigation failed: " + error.message);
+    el("assistant-status").textContent = error.message;
+    for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Ready");
+  } finally {
+    button.disabled = false;
   }
-  el("investigation-status").textContent = "Complete";
-  el("investigation-foot").textContent = "Demo workflow completed locally";
-  el("agent-state").textContent = "COMPLETE";
-  App.page.setInvestigationState("Complete");
-  log("Demo workflow complete. No live system was contacted.");
-  button.disabled = false;
 }
-function renderReport(report) {
-  const target = el("report-content");
-  el("report-state").textContent = "SAVED LOCALLY";
-  target.className = "report-body";
-  target.innerHTML = '<h4>' + escapeHtml(report.title) + '</h4><p>' + escapeHtml(report.summary) + '</p><h4>Findings</h4><ul>' + report.findings.map(x => '<li>' + escapeHtml(String(x)) + '</li>').join("") + '</ul><p><b>Limitations:</b> ' + escapeHtml(report.limitations) + '</p><small>' + escapeHtml(report.id) + ' · ' + escapeHtml(report.created_at) + '</small>';
-}
-function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
 if (typeof document !== "undefined") {
   el("run-investigation")?.addEventListener("click", runDemoInvestigation);
   window.addEventListener("sentinelx:report", event => renderReport(event.detail));
+  App.page.listReports().then(reports => {
+    if (reports.length) renderReport(reports[0]);
+    const count = el("report-count");
+    if (count) count.textContent = String(reports.length);
+  });
 }
