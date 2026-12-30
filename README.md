@@ -14,7 +14,7 @@ SentinelX is a browser-first investigation workspace for examining suspicious ac
 - A dashboard with agent workflow status, observed indicators, evidence relationships and a UTC timeline.
 - A read-only action bridge for other compatible agentic websites.
 
-The included incident is synthetic. SentinelX does not scan live systems, collect real credentials, block accounts or execute remediation.
+The included incident is synthetic. The dashboard's **Run demo workflow** button plays a deterministic local walkthrough; the AI chat uses the published agent network and your selected model. SentinelX does not scan live systems, collect real credentials, block accounts or execute remediation.
 
 ## Run locally
 
