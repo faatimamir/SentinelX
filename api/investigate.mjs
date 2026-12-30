@@ -117,7 +117,8 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." }, origin);
 
   try {
-    const body = req.body && typeof req.body === "object" ? req.body : {};\n    if (JSON.stringify(body).length > 12_000) return send(res, 413, { error: "Request is too large." }, origin);
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (JSON.stringify(body).length > 12_000) return send(res, 413, { error: "Request is too large." }, origin);
     if (body.action === "save_report") {
       const report = validateReport(body.report);
       if (!report) return send(res, 400, { error: "A non-empty report summary is required." }, origin);
