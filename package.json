@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "serve": "node server.mjs",
-    "check:json": "node --check script.js && node --check site-actions.js && node --check site.js && node --check scripts/check-network.mjs && node --check scripts/sync-public.mjs && node --check scripts/check-public.mjs",
+    "check:json": "node --check api/investigate.mjs && node --check script.js && node --check site-actions.js && node --check site.js && node --check scripts/check-network.mjs && node --check scripts/sync-public.mjs && node --check scripts/check-public.mjs",
     "check:network": "node scripts/check-network.mjs",
     "test": "node --test",
     "check": "npm run check:json && npm run build && npm run check:network && npm run check:public && npm test",
