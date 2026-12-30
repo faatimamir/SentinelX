@@ -1,148 +1,28 @@
-const incident = {
-  id: "SX-2026-014",
-  title: "Suspicious account access",
-  source: "Synthetic SentinelX demo dataset",
-  timezone: "UTC",
-  events: [
-    { id:"EV-001", timestamp:"2026-12-30T08:41:12Z", type:"auth.failure", user:"analyst.demo", source_ip:"198.51.100.24", host:"workstation-07", detail:"Authentication rejected: invalid password." },
-    { id:"EV-002", timestamp:"2026-12-30T08:41:44Z", type:"auth.failure", user:"analyst.demo", source_ip:"198.51.100.24", host:"workstation-07", detail:"Authentication rejected: invalid password." },
-    { id:"EV-003", timestamp:"2026-12-30T08:42:10Z", type:"auth.failure", user:"analyst.demo", source_ip:"198.51.100.24", host:"workstation-07", detail:"Authentication rejected: invalid password." },
-    { id:"EV-004", timestamp:"2026-12-30T08:42:52Z", type:"auth.failure", user:"analyst.demo", source_ip:"198.51.100.24", host:"workstation-07", detail:"Authentication rejected: invalid password." },
-    { id:"EV-005", timestamp:"2026-12-30T08:43:09Z", type:"auth.failure", user:"analyst.demo", source_ip:"198.51.100.24", host:"workstation-07", detail:"Authentication rejected: invalid password." },
-    { id:"EV-006", timestamp:"2026-12-30T08:44:31Z", type:"auth.success", user:"analyst.demo", source_ip:"203.0.113.77", host:"workstation-07", detail:"Successful login from a source IP not seen in the preceding demo records." },
-    { id:"EV-007", timestamp:"2026-12-30T08:45:12Z", type:"session.created", user:"analyst.demo", source_ip:"203.0.113.77", host:"workstation-07", detail:"New authenticated session created." },
-    { id:"EV-008", timestamp:"2026-12-30T08:46:02Z", type:"file.read", user:"analyst.demo", source_ip:"203.0.113.77", host:"workstation-07", resource:"/finance/archive.zip", detail:"Read access recorded for /finance/archive.zip." }
-  ],
-  entities: [
-    { id:"198.51.100.24", type:"ip", label:"198.51.100.24", observed_in:["EV-001","EV-002","EV-003","EV-004","EV-005"] },
-    { id:"203.0.113.77", type:"ip", label:"203.0.113.77", observed_in:["EV-006","EV-007","EV-008"] },
-    { id:"analyst.demo", type:"user", label:"analyst.demo", observed_in:["EV-001","EV-002","EV-003","EV-004","EV-005","EV-006","EV-007","EV-008"] },
-    { id:"workstation-07", type:"host", label:"workstation-07", observed_in:["EV-001","EV-002","EV-003","EV-004","EV-005","EV-006","EV-007","EV-008"] },
-    { id:"/finance/archive.zip", type:"resource", label:"/finance/archive.zip", observed_in:["EV-008"] }
-  ]
-};
-let savedReports = [];
-let investigationState = "Ready";
-
-export const App = {
-  page: {
-    getIncidentState() {
-      return { incident_id:incident.id, title:incident.title, source:incident.source, timezone:incident.timezone, event_count:incident.events.length, events:incident.events, entities:incident.entities, investigation_status:investigationState, report_count:savedReports.length };
-    },
-    getEvidence(args = {}) {
-      const query = String(args.query || "").toLowerCase();
-      const eventType = String(args.event_type || "").toLowerCase();
-      return incident.events.filter(e => (!query || JSON.stringify(e).toLowerCase().includes(query)) && (!eventType || e.type.toLowerCase() === eventType));
-    },
-    async saveReport(args) {
-      if (!args || typeof args.summary !== "string" || !args.summary.trim()) return { ok:false, reason:"A non-empty report summary is required." };
-      const response = await fetch("/api/investigate", {
-        method:"POST",
-        headers:{ "Content-Type":"application/json" },
-        body:JSON.stringify({ action:"save_report", report:{
-          title:String(args.title || "Investigation report"),
-          summary:args.summary.trim(),
-          findings:Array.isArray(args.findings) ? args.findings : [],
-          limitations:String(args.limitations || "Based only on the supplied synthetic demo records.")
-        }})
-      });
-      const data = await response.json();
-      if (!response.ok || !data.ok) return { ok:false, reason:data.error || "Could not save report." };
-      savedReports.unshift(data.report);
-      investigationState = "Report saved";
-      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:data.report }));
-      return { ok:true, report:data.report };
-    },
-    async listReports() {
-      try {
-        const response = await fetch("/api/investigate");
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not load reports.");
-        savedReports = data.reports || [];
-        return [...savedReports];
-      } catch (error) {
-        console.warn("SentinelX reports could not be loaded:", error);
-        return [...savedReports];
-      }
-    },
-    setInvestigationState(value) { investigationState = value; },
-  }
-};
-
-function el(id) { return document.getElementById(id); }
-function log(message) {
-  const box = el("agent-log");
-  if (box) box.innerHTML = '<span class="log-time">' + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) + '</span> ' + message.replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
-}
-function setAgent(name, state) {
-  const row = document.querySelector('[data-agent="' + name + '"]');
-  if (!row) return;
-  row.classList.remove("running","done");
-  if (state === "Running") row.classList.add("running");
-  if (state === "Complete") row.classList.add("done");
-  row.querySelector(".agent-status").textContent = state;
-}
-function renderReport(report) {
-  if (!report) return;
-  const target = el("report-content");
-  el("report-state").textContent = "SAVED TO SUPABASE";
-  target.className = "report-body";
-  target.innerHTML = '<h4>' + escapeHtml(report.title) + '</h4><p>' + escapeHtml(report.summary) + '</p><h4>Findings</h4><ul>' + (report.findings || []).map(x => '<li>' + escapeHtml(String(x)) + '</li>').join("") + '</ul><p><b>Limitations:</b> ' + escapeHtml(report.limitations) + '</p><small>' + escapeHtml(report.id) + ' · ' + escapeHtml(report.created_at) + '</small>';
-  const count = el("report-count");
-  if (count) count.textContent = String(savedReports.length);
-}
-function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-async function runDemoInvestigation() {
-  const button = el("run-investigation");
-  if (button.disabled) return;
-  button.disabled = true;
-  el("investigation-status").textContent = "Running";
-  el("investigation-foot").textContent = "Gemini is analysing stored evidence";
-  el("agent-state").textContent = "RUNNING";
-  el("assistant-status").textContent = "Investigation in progress. Gemini is reviewing the Supabase evidence.";
-  App.page.setInvestigationState("Running");
-  for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Running");
-  log("Gemini is reviewing the stored evidence, correlating entities and reconstructing the timeline.");
-  try {
-    const response = await fetch("/api/investigate", {
-      method:"POST",
-      headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify({
-        action:"investigate",
-        request:"Investigate this incident. Explain the suspicious activity, identify connected entities, reconstruct the timeline and prepare a forensic report. Cite the event IDs."
-      })
-    });
-    const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.error || "Investigation failed.");
-    for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Complete");
-    savedReports.unshift(data.report);
-    App.page.setInvestigationState("Complete");
-    el("investigation-status").textContent = "Complete";
-    el("investigation-foot").textContent = "Gemini analysis saved to Supabase";
-    el("agent-state").textContent = "COMPLETE";
-    renderReport(data.report);
-    log("Gemini investigation completed. Report saved to Supabase.");
-    el("assistant-status").textContent = "Gemini investigation complete. Report and execution record are saved in Supabase.";
-  } catch (error) {
-    App.page.setInvestigationState("Failed");
-    el("investigation-status").textContent = "Failed";
-    el("investigation-foot").textContent = "Check configuration and retry";
-    el("agent-state").textContent = "FAILED";
-    log("Investigation failed: " + error.message);
-    el("assistant-status").textContent = error.message;
-    for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Ready");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-if (typeof document !== "undefined") {
-  el("run-investigation")?.addEventListener("click", runDemoInvestigation);
-  window.addEventListener("sentinelx:report", event => renderReport(event.detail));
-  App.page.listReports().then(reports => {
-    if (reports.length) renderReport(reports[0]);
-    const count = el("report-count");
-    if (count) count.textContent = String(reports.length);
-  });
-}
+const SUPABASE_URL="https://mijajipvnssqcfjbeton.supabase.co";
+const SUPABASE_KEY="sb_publishable_uGpNv-IpZasIUGirSjCFUQ_5uP6Z8bV";
+const SESSION_KEY="sentinelx.auth.session";
+let session=null, cases=[], selectedCase=null, selectedEvents=[], currentReports=[];
+const $=id=>document.getElementById(id);
+const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showAuth(message="",mode="signin"){ $("auth-screen").hidden=false;$("app-shell").hidden=true;$("auth-title").textContent=mode==="signup"?"Create your account":"Sign in to SentinelX";$("auth-submit").textContent=mode==="signup"?"Create account":"Sign in";$("auth-toggle").textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create an account";$("auth-message").textContent=message;$("auth-form").dataset.mode=mode;}
+function showApp(){ $("auth-screen").hidden=true;$("app-shell").hidden=false;$("user-email").textContent=session?.user?.email||"";}
+function saveSession(s){session=s;if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));else localStorage.removeItem(SESSION_KEY);}
+function authHeaders(){return {apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"};}
+async function authRequest(path,body){const r=await fetch(SUPABASE_URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.msg||data.message||data.error_description||data.error||"Authentication failed.");return data;}
+async function api(path,options={}){const r=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Request failed ("+r.status+").");return data;}
+const sessionId=()=>{let id=sessionStorage.getItem("sentinelx.session.id");if(!id){id=crypto.randomUUID();sessionStorage.setItem("sentinelx.session.id",id);}return id;};
+async function track(event_type,metadata={}){try{await api("/api/activity",{method:"POST",body:JSON.stringify({event_type,metadata,session_id:sessionId()})});}catch(e){console.warn("Activity could not be recorded",e.message);}}
+function parseCsv(text){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(field);field="";}else if(c==="\n"){row.push(field);if(row.some(x=>x.trim()!==""))rows.push(row);row=[];field="";}else if(c!=="\r")field+=c;}row.push(field);if(row.some(x=>x.trim()!==""))rows.push(row);if(rows.length<2)throw new Error("CSV needs a header row and at least one event.");const headers=rows.shift().map(x=>x.trim());return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??""])));}
+async function parseFile(file){const ext=file.name.split(".").pop().toLowerCase(),text=await file.text();if(ext==="csv")return parseCsv(text);if(ext==="json"){const data=JSON.parse(text);return Array.isArray(data)?data:(Array.isArray(data.events)?data.events:[data]);}if(ext==="jsonl"||ext==="ndjson")return text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));throw new Error("Choose a CSV, JSON or JSONL file.");}
+function renderCases(){ $("case-total").textContent=cases.length+" cases";$("metric-cases").textContent=cases.length;$("case-badge").textContent=cases.length+" CASES";$("metric-events").textContent=cases.reduce((n,c)=>n+(c.event_count||0),0);$("event-total").textContent=$("metric-events").textContent+" events";$("case-list").innerHTML=cases.length?cases.map(c=>'<button class="case-item '+(selectedCase?.id===c.id?"selected":"")+'" data-case="'+c.id+'"><span class="case-item-main"><b>'+escapeHtml(c.title)+'</b><small>'+escapeHtml(c.source_filename)+' · '+new Date(c.created_at).toLocaleString()+'</small></span><span class="case-item-count">'+c.event_count+' events</span></button>').join(""):'<div class="empty-state">No cases yet. Upload a CSV, JSON or JSONL event file to begin.</div>';document.querySelectorAll("[data-case]").forEach(b=>b.addEventListener("click",()=>selectCase(b.dataset.case)));}
+async function loadCases(){const data=await api("/api/cases");cases=data.cases||[];renderCases();if(selectedCase){const still=cases.find(c=>c.id===selectedCase.id);if(still)await selectCase(still.id,false);else selectedCase=null;}}
+async function selectCase(id,logView=true){const data=await api("/api/cases?id="+encodeURIComponent(id));selectedCase=data.case;selectedEvents=data.events||[];currentReports=data.reports||[];$("selected-title").textContent=selectedCase.title;$("selected-count").textContent=selectedEvents.length+" EVENTS";$("selected-description").textContent=selectedCase.source_filename+" · "+selectedCase.source_format.toUpperCase()+" · "+new Date(selectedCase.created_at).toLocaleString();$("run-investigation").disabled=!selectedEvents.length;$("event-preview").innerHTML=selectedEvents.slice(0,12).map(e=>'<div class="event-row"><time>'+(e.event_time?new Date(e.event_time).toLocaleString():"No timestamp")+'</time><b>'+escapeHtml(e.event_type)+'</b><span>'+escapeHtml(JSON.stringify(e.raw).slice(0,180))+'</span></div>').join("")+(selectedEvents.length>12?'<p class="panel-note">Showing first 12 of '+selectedEvents.length+' events.</p>':"");renderCases();if(currentReports[0])renderReport(currentReports[0]);if(logView)track("resource_accessed",{resource:"case",case_id:id});}
+function renderReport(r){if(!r)return;$("report-state").textContent="SAVED REPORT";const findings=Array.isArray(r.findings)?r.findings:[];$("report-content").className="report-body";$("report-content").innerHTML='<h4>'+escapeHtml(r.title)+'</h4><p>'+escapeHtml(r.summary)+'</p><h4>Findings</h4><ul>'+findings.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p><b>Limitations:</b> '+escapeHtml(r.limitations)+'</p><small>'+escapeHtml(r.created_at)+'</small><button class="secondary-btn" id="export-report">Export report</button>';$("export-report").addEventListener("click",()=>{const blob=new Blob([r.title+"\n\n"+r.summary+"\n\nFindings\n"+findings.map(x=>"- "+x).join("\n")+"\n\nLimitations\n"+r.limitations],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sentinelx-report.txt";a.click();URL.revokeObjectURL(a.href);track("report_exported",{report_id:r.id});});}
+async function loadActivity(){const data=await api("/api/activity");const items=data.activity||[];$("metric-activity").textContent=items.length;$("activity-list").innerHTML=items.length?items.slice(0,20).map(x=>'<div class="activity-row"><b>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</b><small>'+new Date(x.occurred_at).toLocaleString()+'</small></div>').join(""):'<div class="empty-state">Activity will appear here as you use SentinelX.</div>';}
+async function uploadCase(e){e.preventDefault();const button=$("upload-btn"),file=$("event-file").files[0];if(!file)return;button.disabled=true;$("upload-message").textContent="Reading and validating event records…";try{const events=await parseFile(file);if(!events.length||events.length>5000)throw new Error("Upload between 1 and 5,000 event records.");if(events.some(x=>!x||typeof x!=="object"||Array.isArray(x)))throw new Error("Every event must be a JSON object or CSV row.");$("upload-message").textContent="Uploading "+events.length+" events securely…";const data=await api("/api/cases",{method:"POST",body:JSON.stringify({title:$("case-title").value.trim(),filename:file.name,format:file.name.split(".").pop().toLowerCase(),events})});$("upload-message").textContent="Uploaded "+data.events_ingested+" events."; $("upload-form").reset();await track("evidence_uploaded",{case_id:data.case.id,event_count:data.events_ingested,filename:file.name});await loadCases();await selectCase(data.case.id,false);await loadActivity();}catch(err){$("upload-message").textContent=err.message;}finally{button.disabled=false;}}
+async function investigate(){if(!selectedCase)return;const button=$("run-investigation");button.disabled=true;$("metric-status").textContent="Running";$("metric-status-foot").textContent="Gemini is reviewing your evidence";$("report-state").textContent="ANALYZING";$("report-content").className="empty-state";$("report-content").textContent="Gemini is analyzing "+selectedEvents.length+" uploaded events…";await track("investigation_started",{case_id:selectedCase.id});try{const data=await api("/api/investigate",{method:"POST",body:JSON.stringify({case_id:selectedCase.id})});renderReport(data.report);$("metric-status").textContent="Complete";$("metric-status-foot").textContent="Report saved to your workspace";await track("investigation_completed",{case_id:selectedCase.id,run_id:data.run?.id,severity:data.analysis?.severity});await loadActivity();}catch(e){$("metric-status").textContent="Failed";$("metric-status-foot").textContent=e.message;$("report-content").textContent=e.message;$("report-state").textContent="FAILED";}finally{button.disabled=false;}}
+async function start(){try{const raw=localStorage.getItem(SESSION_KEY);if(!raw){showAuth();return;}session=JSON.parse(raw);const r=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}});if(!r.ok)throw new Error("Session expired");session.user=await r.json();saveSession(session);showApp();await Promise.all([loadCases(),loadActivity()]);await track("page_view",{page:"overview"});}catch(e){saveSession(null);showAuth("Please sign in to continue.");}}
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();const mode=$("auth-form").dataset.mode,email=$("auth-email").value.trim(),password=$("auth-password").value;$("auth-submit").disabled=true;$("auth-message").textContent="Please wait…";try{if(mode==="signup"){const data=await authRequest("signup",{email,password});if(!data.access_token){$("auth-message").textContent="Account created. Check your email to confirm it, then sign in.";return;}session={...data,user:data.user};saveSession(session);}else{const data=await authRequest("token?grant_type=password",{email,password});session={...data,user:data.user};saveSession(session);}showApp();await track("login_success",{auth_method:"email_password"});await Promise.all([loadCases(),loadActivity()]);}catch(err){$("auth-message").textContent=err.message;}finally{$("auth-submit").disabled=false;}});
+$("auth-toggle").addEventListener("click",()=>showAuth("",$("auth-form").dataset.mode==="signup"?"signin":"signup"));
+$("sign-out").addEventListener("click",async()=>{await track("logout");try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:authHeaders()});}catch{}saveSession(null);session=null;selectedCase=null;showAuth("You have signed out.");});
+$("upload-form").addEventListener("submit",uploadCase);$("run-investigation").addEventListener("click",investigate);$("refresh-cases").addEventListener("click",()=>Promise.all([loadCases(),loadActivity()]));$("new-case-btn").addEventListener("click",()=>$("case-title").focus());start();
