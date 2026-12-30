@@ -12,9 +12,6 @@ export default async function handler(req,res){
   if(!/^[0-9a-f-]{36}$/i.test(caseId))return send(res,400,{error:"Select a valid investigation case."});
   const cases=await db(user,"sentinelx_cases?id=eq."+caseId+"&select=id,title,event_count,source_filename");
   if(!cases?.length)return send(res,404,{error:"Case not found."});
-  const events=await db(user,"sentinelx_events?case_id=eq."+caseId+"&select=id,event_time,event_type,raw,normalized&order=event_time.asc.nullslast&limit=500");
-  if(!events?.length)return send(res,400,{error:"This case has no events to investigate."});
-  const apiKey=process.env.GEMINI_API_KEY;if(!apiKey)return send(res,503,{error:"Gemini is not configured. Add GEMINI_API_KEY in Vercel."});
   if(body.action==="save_report"){
    const input=body.report&&typeof body.report==="object"?body.report:{};
    const title=String(input.title||"Investigation report").slice(0,180),summary=String(input.summary||"").trim().slice(0,12000);
@@ -24,6 +21,9 @@ export default async function handler(req,res){
    const rows=await db(user,"sentinelx_case_reports?select=id,case_id,title,summary,findings,limitations,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,owner_id:user.id,title,summary,findings,limitations})});
    return send(res,201,{ok:true,report:rows?.[0]});
   }
+  const events=await db(user,"sentinelx_events?case_id=eq."+caseId+"&select=id,event_time,event_type,raw,normalized&order=event_time.asc.nullslast&limit=500");
+  if(!events?.length)return send(res,400,{error:"This case has no events to investigate."});
+  const apiKey=process.env.GEMINI_API_KEY;if(!apiKey)return send(res,503,{error:"Gemini is not configured. Add GEMINI_API_KEY in Vercel."});
   const request=String(body.request||"Analyze the supplied security events, identify unusual activity, reconstruct a timeline, and recommend further evidence to collect.").slice(0,2000);
   const evidence=events.map(e=>({event_id:e.id,timestamp:e.event_time,event_type:e.event_type,record:e.raw}));
   const prompt=[
