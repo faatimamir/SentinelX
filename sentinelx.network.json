@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "A browser-run cyber investigation team for a user-uploaded security case. It reads original event records, correlates observed entities, reconstructs an evidence-based timeline and persists investigation reports in Supabase.",
+    "description": "A browser-run cyber investigation team for user-owned security cases. Compatible external agents can also discover and invoke the authenticated SentinelX REST API at /api/agent using an account owner's Supabase access token.",
     "sample_queries": [
       "Investigate the suspicious activity in the selected case.",
       "Show me the authentication failures and the later successful login.",
@@ -150,7 +150,20 @@
     {
       "name": "website_save_investigation_report",
       "toolbox": "website_save_investigation_report",
-      "description": "Persist an evidence-backed report in the shared SentinelX Supabase demo workspace."
+      "description": "Persist an evidence-backed report in the authenticated analyst's private Supabase workspace."
     }
-  ]
+  ],
+  "external_agent_api": {
+    "protocol": "sentinelx-agent-rest/v1",
+    "discovery": "/api/agent",
+    "openapi": "/openapi.json",
+    "authentication": "Supabase user access token",
+    "actions": [
+      "get_case",
+      "search_evidence",
+      "run_investigation",
+      "save_report"
+    ],
+    "authorization": "Supabase row-level security restricts every action to cases owned by the authenticated user."
+  }
 }
