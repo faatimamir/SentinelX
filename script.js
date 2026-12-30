@@ -26,3 +26,13 @@ $("auth-form").addEventListener("submit",async e=>{e.preventDefault();const mode
 $("auth-toggle").addEventListener("click",()=>showAuth("",$("auth-form").dataset.mode==="signup"?"signin":"signup"));
 $("sign-out").addEventListener("click",async()=>{await track("logout");try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:authHeaders()});}catch{}saveSession(null);session=null;selectedCase=null;showAuth("You have signed out.");});
 $("upload-form").addEventListener("submit",uploadCase);$("run-investigation").addEventListener("click",investigate);$("refresh-cases").addEventListener("click",()=>Promise.all([loadCases(),loadActivity()]));$("new-case-btn").addEventListener("click",()=>$("case-title").focus());start();
+
+// Browser tools exposed to the published Open Agentic Web network.
+// They are scoped to the signed-in analyst's currently selected case.
+export const App = {
+ page: {
+  getIncidentState(){return selectedCase?{case_id:selectedCase.id,title:selectedCase.title,source_filename:selectedCase.source_filename,event_count:selectedEvents.length,events:selectedEvents,investigation_status:"ready"}:{case_id:null,message:"No case selected. Ask the analyst to select or upload a case first.",event_count:0,events:[],entities:[]};},
+  getEvidence(args={}){const q=String(args.query||"").toLowerCase(),type=String(args.event_type||"").toLowerCase();return selectedEvents.filter(e=>(!q||JSON.stringify(e).toLowerCase().includes(q))&&(!type||String(e.event_type).toLowerCase()===type));},
+  async saveReport(args){if(!selectedCase)return{ok:false,reason:"No case is selected."};try{const data=await api("/api/investigate",{method:"POST",body:JSON.stringify({action:"save_report",case_id:selectedCase.id,report:args})});return{ok:true,report:data.report};}catch(e){return{ok:false,reason:e.message};}}
+ }
+};
