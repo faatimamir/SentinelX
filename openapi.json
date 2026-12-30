@@ -1,0 +1,10 @@
+{
+ "openapi":"3.1.0",
+ "info":{"title":"SentinelX Agent API","version":"1.0.0","description":"Authenticated REST interface for compatible agents. All case data is scoped to the Supabase user represented by the bearer access token."},
+ "servers":[{"url":"https://sentinelx-ebon.vercel.app"}],
+ "security":[{"supabaseBearer":[]}],
+ "components":{"securitySchemes":{"supabaseBearer":{"type":"http","scheme":"bearer","bearerFormat":"JWT","description":"Supabase user access token. Never use the publishable key as the bearer token."}}},
+ "paths":{
+  "/api/agent":{"get":{"security":[],"summary":"Discover agent capabilities","responses":{"200":{"description":"Available actions and authentication requirements"}}},"post":{"summary":"Invoke a SentinelX agent action","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["action","case_id"],"properties":{"action":{"type":"string","enum":["get_case","search_evidence","run_investigation","save_report"]},"case_id":{"type":"string","format":"uuid"},"query":{"type":"string"},"event_type":{"type":"string"},"request":{"type":"string"},"report":{"type":"object","properties":{"title":{"type":"string"},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"string"}},"limitations":{"type":"string"}}}}}}}},"responses":{"200":{"description":"Case evidence or investigation result"},"201":{"description":"Report saved"},"401":{"description":"Missing or invalid user token"},"404":{"description":"Case not found or not owned by user"}}}}
+ }
+}
