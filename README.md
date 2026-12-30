@@ -7,7 +7,7 @@ SentinelX is a browser-first investigation workspace for examining suspicious ac
 ## Current implementation
 
 - Public `agent-manifest.json` and portable `sentinelx.network.json` network definition.
-- Browser execution through the Open Agentic Web reference runtime, pinned to an upstream commit.
+- Self-hosted Open Agentic Web browser runtime, vendored from upstream commit `7d00d2bb923befe3646601a513a8fcd0c816bb74` under its Apache-2.0 license.
 - Visitor-controlled model provider and API key (BYOK).
 - Four specialist agents coordinated by a front investigator.
 - Grounded tools for reading incident records, searching evidence and saving a local report.
