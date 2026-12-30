@@ -1,0 +1,6 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "manifest": "../agent-manifest.json",
+  "network": "sentinelx",
+  "front_man": "sentinelx_investigator"
+}
