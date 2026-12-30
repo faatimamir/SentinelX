@@ -24,7 +24,7 @@ export function registerActions(actions) {
   });
   actions.register({
     name:"save_investigation_report",
-    description:"Save a report in this browser session. Use only after reviewing the incident evidence. This stores a local report and does not send it to an external system.",
+    description:"Persist an evidence-backed report to the SentinelX Supabase database. Use only after reviewing the incident evidence. Reports are shared within the public synthetic demo workspace.",
     effect:"write",
     inputSchema:{
       type:"object", additionalProperties:false, required:["summary"],
