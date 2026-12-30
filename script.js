@@ -4,7 +4,6 @@ const SUPABASE_KEY="sb_publishable_uGpNv-IpZasIUGirSjCFUQ_5uP6Z8bV";
 const SESSION_KEY="sentinelx.auth.session";
 const FAILED_KEY="sentinelx.failed.signins";
 let session=null, cases=[], selectedCase=null, selectedEvents=[], currentReports=[];
-setAgentContext({getSelectedCase:()=>selectedCase,getSelectedEvents:()=>selectedEvents,api});
 const $=id=>document.getElementById(id);
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showAuth(message="",mode="signin"){ $("auth-screen").hidden=false;$("app-shell").hidden=true;$("auth-title").textContent=mode==="signup"?"Create your account":"Sign in to SentinelX";$("auth-submit").textContent=mode==="signup"?"Create account":"Sign in";$("auth-toggle").textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create an account";$("auth-message").textContent=message;$("auth-form").dataset.mode=mode;}
@@ -13,6 +12,7 @@ function saveSession(s){session=s;if(s)localStorage.setItem(SESSION_KEY,JSON.str
 function authHeaders(){return {apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"};}
 async function authRequest(path,body){const r=await fetch(SUPABASE_URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.msg||data.message||data.error_description||data.error||"Authentication failed.");return data;}
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Request failed ("+r.status+").");return data;}
+setAgentContext({getSelectedCase:()=>selectedCase,getSelectedEvents:()=>selectedEvents,api});
 const sessionId=()=>{let id=sessionStorage.getItem("sentinelx.session.id");if(!id){id=crypto.randomUUID();sessionStorage.setItem("sentinelx.session.id",id);}return id;};
 async function track(event_type,metadata={}){try{await api("/api/activity",{method:"POST",body:JSON.stringify({event_type,metadata,session_id:sessionId()})});}catch(e){console.warn("Activity could not be recorded",e.message);}}
 function parseCsv(text){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(field);field="";}else if(c==="\n"){row.push(field);if(row.some(x=>x.trim()!==""))rows.push(row);row=[];field="";}else if(c!=="\r")field+=c;}row.push(field);if(row.some(x=>x.trim()!==""))rows.push(row);if(rows.length<2)throw new Error("CSV needs a header row and at least one event.");const headers=rows.shift().map(x=>x.trim());return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??""])));}
