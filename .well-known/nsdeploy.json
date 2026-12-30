@@ -1,5 +1,18 @@
 {
   "protocol": "nsdeploy-link/v1",
-  "site": "./agent-manifest.json",
-  "networks": [{ "name":"sentinelx", "url":"./sentinelx" }]
+  "exports": [
+    {
+      "network": "sentinelx",
+      "front_man": "sentinelx_investigator",
+      "aliases": [
+        "sentinelx",
+        "sentinelx_investigator"
+      ],
+      "url": "sentinelx"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
 }
