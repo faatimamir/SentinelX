@@ -48,7 +48,8 @@ export const App = {
       });
       const data = await response.json();
       if (!response.ok || !data.ok) return { ok:false, reason:data.error || "Could not save report." };
-      savedReports.unshift(data.report);
+      for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Complete");
+    savedReports.unshift(data.report);
       investigationState = "Report saved";
       if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("sentinelx:report", { detail:data.report }));
       return { ok:true, report:data.report };
@@ -102,19 +103,8 @@ async function runDemoInvestigation() {
   el("agent-state").textContent = "RUNNING";
   el("assistant-status").textContent = "Investigation in progress. Gemini is reviewing the Supabase evidence.";
   App.page.setInvestigationState("Running");
-  const steps = [
-    ["triage","Log triage","Reviewing authentication and access events."],
-    ["correlate","Evidence correlator","Correlating source IPs, account, endpoint and resource."],
-    ["timeline","Timeline analyst","Reconstructing the UTC event sequence."],
-    ["report","Report writer","Preparing an evidence-backed forensic report."]
-  ];
-  try {
-    for (const [key,name,message] of steps) {
-      setAgent(key,"Running");
-      log(name + ": " + message);
-      if (key !== "report") await new Promise(resolve => setTimeout(resolve, 350));
-      setAgent(key,"Complete");
-    }
+  for (const key of ["triage","correlate","timeline","report"]) setAgent(key,"Running");
+  log("Gemini is reviewing the stored evidence, correlating entities and reconstructing the timeline.");
     const response = await fetch("/api/investigate", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
