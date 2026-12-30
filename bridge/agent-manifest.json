@@ -1,7 +1,11 @@
 {
+  "networks": [
+    {
+      "name": "sentinelx"
+    }
+  ],
   "actions": {
     "version": 1,
-    "module": "./bridge-actions.js",
-    "agentTools": ["get_incident_state", "get_evidence"]
+    "module": "./bridge-actions.js"
   }
 }
