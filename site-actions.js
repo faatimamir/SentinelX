@@ -1,5 +1,5 @@
 // Local, typed capabilities exposed to the browser agent network.
-import { App } from "./script.js";
+import { App } from "./agent-tools.js";
 
 export function registerActions(actions) {
   actions.register({
