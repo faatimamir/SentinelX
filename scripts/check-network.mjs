@@ -26,6 +26,6 @@ assert.ok(!JSON.stringify(network).includes("TODO"), "published network must not
 assert.deepEqual(links.exports.map(item => item.network), ["sentinelx"]);
 assert.deepEqual(bridge.networks.map(item => item.name), ["sentinelx"]);
 assert.deepEqual(bridge.actions.agentTools ?? [], [], "bridge must not expose local writes to other sites");
-assert.equal(manifest.deployment.self_contained_runtime, false, "the reference runtime is currently loaded from a pinned CDN commit");
+assert.equal(manifest.deployment.self_contained_runtime, true, "the reference runtime is vendored with the site");
 assert.equal(bridge.actions.module, "./bridge-actions.js");
 console.log("SentinelX manifest and network checks passed.");
