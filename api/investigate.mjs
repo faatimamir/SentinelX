@@ -5,13 +5,38 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const INCIDENT_ID = "SX-2026-014";
 const MODEL = "gemini-2.5-flash";
+const requestWindows = new Map();
+
+function isAllowedOrigin(origin) {
+  if (!origin || ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    return /^sentinelx(?:-[a-z0-9-]+)?\\.vercel\\.app$/.test(new URL(origin).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function allowRequest(ip) {
+  const now = Date.now();
+  const windowStart = now - 60_000;
+  const recent = (requestWindows.get(ip) || []).filter(time => time > windowStart);
+  if (recent.length >= 5) return false;
+  recent.push(now);
+  requestWindows.set(ip, recent);
+  if (requestWindows.size > 500) {
+    for (const [key, times] of requestWindows) {
+      if (!times.some(time => time > windowStart)) requestWindows.delete(key);
+    }
+  }
+  return true;
+}
 
 function send(res, status, body, origin) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Vary", "Origin");
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
+  if (isAllowedOrigin(origin) && origin) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -70,7 +95,7 @@ async function createReport(report, investigationId = null) {
 export default async function handler(req, res) {
   const origin = req.headers.origin;
   if (req.method === "OPTIONS") {
-    if (origin && !ALLOWED_ORIGINS.has(origin)) return send(res, 403, { error: "Origin not allowed." });
+    if (!isAllowedOrigin(origin)) return send(res, 403, { error: "Origin not allowed." });
     res.statusCode = 204;
     if (origin) {
       res.setHeader("Access-Control-Allow-Origin", origin);
@@ -92,7 +117,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." }, origin);
 
   try {
-    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const body = req.body && typeof req.body === "object" ? req.body : {};\n    if (JSON.stringify(body).length > 12_000) return send(res, 413, { error: "Request is too large." }, origin);
     if (body.action === "save_report") {
       const report = validateReport(body.report);
       if (!report) return send(res, 400, { error: "A non-empty report summary is required." }, origin);
