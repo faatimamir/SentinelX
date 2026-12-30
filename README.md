@@ -24,7 +24,7 @@ Requires Node.js 22 or newer.
 npm run serve
 ```
 
-Open http://localhost:8080. Add your own provider key in **AI model settings** to use the agent chat. The demo dashboard works without a key.
+Open http://localhost:8080. Add your own provider key in **AI model settings** to use the agent chat. The demo dashboard works without a key. Vercel runs the same static-bundle sync during deployment.
 
 ## Validate the project
 
