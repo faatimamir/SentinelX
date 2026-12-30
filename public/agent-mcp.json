@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "sentinelx",
+  "front_man": "sentinelx_investigator",
+  "available": false,
+  "reason": "Static browser agent network; no hosted MCP facade is provided in this version."
+}
