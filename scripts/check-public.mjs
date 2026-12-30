@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 const files = [
   "index.html", "styles.css", "script.js", "site.js", "site-actions.js",
-  "agent-manifest.json", "sentinelx.network.json", "links.json", "agent-mcp.json",
+  "agent-manifest.json", "sentinelx.network.json", "links.json", "agent-mcp.json", "openapi.json",
   ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json",
   "bridge/action-bridge.html", "bridge/agent-manifest.json", "bridge/bridge-actions.js",
   "runtime/index.js"
