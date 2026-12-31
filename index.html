@@ -8,16 +8,14 @@
 <div id="auth-screen" class="auth-screen">
  <div class="auth-card">
   <a class="brand" href="#"><span class="brand-mark">S</span><span>sentinel<span class="brand-x">x</span><small>SECURITY INVESTIGATION</small></span></a>
-  <div class="eyebrow">PRIVATE INVESTIGATION WORKSPACE</div><h1 id="auth-title">Sign in to SentinelX</h1>
-  <p class="auth-copy">Create an account or sign in to upload security logs and investigate activity. Each account has a private workspace.</p>
+  <div class="eyebrow">DEMO WORKSPACE</div><h1 id="auth-title">Enter demo password</h1>
+  <p class="auth-copy">Enter the shared password to open the SentinelX investigation workspace.</p>
   <form id="auth-form">
-   <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="analyst@company.com">
-   <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
-   <button class="primary-btn auth-submit" id="auth-submit" type="submit">Sign in</button>
+   <label for="auth-password">Workspace password</label><input id="auth-password" type="password" autocomplete="current-password" required placeholder="Enter password">
+   <button class="primary-btn auth-submit" id="auth-submit" type="submit">Continue</button>
   </form>
   <p class="auth-error" id="auth-message" role="status"></p>
-  <button class="text-btn" id="auth-toggle" type="button">New here? Create an account</button>
-  <p class="auth-foot">Passwords are handled by Supabase Auth. SentinelX never stores plaintext passwords.</p>
+  <p class="auth-foot">Demo access · One shared workspace</p>
  </div>
 </div>
 <div id="app-shell" class="shell" hidden>
@@ -25,20 +23,20 @@
   <a class="brand" href="#"><span class="brand-mark">S</span><span>sentinel<span class="brand-x">x</span><small>SECURITY INVESTIGATION</small></span></a>
   <div class="workspace-label">WORKSPACE</div>
   <nav class="nav"><a class="nav-item active" href="#overview">▦ &nbsp; Overview</a><a class="nav-item" href="#cases">▣ &nbsp; Cases & evidence</a><a class="nav-item" href="#activity">◷ &nbsp; Activity log</a><a class="nav-item" href="#reports">▤ &nbsp; Reports</a></nav>
-  <div class="sidebar-bottom"><div class="network-card"><span class="pulse"></span><div><b>Private workspace</b><small>Account-scoped evidence</small></div></div><a class="side-link" href="https://github.com/faatimamir/SentinelX" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
+  <div class="sidebar-bottom"><div class="network-card"><span class="pulse"></span><div><b>Private workspace</b><small>Shared demo evidence</small></div></div><a class="side-link" href="https://github.com/faatimamir/SentinelX" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
  </aside>
  <main class="main" id="overview">
-  <header class="topbar"><div><div class="eyebrow">SECURITY OPERATIONS / INVESTIGATIONS</div><h1>Investigation overview</h1></div><div class="top-actions"><span class="env-pill"><i></i> AUTHENTICATED</span><span class="user-email" id="user-email"></span><button class="secondary-btn" id="sign-out">Sign out</button></div></header>
-  <section class="case-banner"><div class="case-copy"><div class="case-kicker">PRIVATE INVESTIGATION WORKSPACE</div><h2>Investigate your security events</h2><p>Upload your own authentication, application, server or audit logs. SentinelX will analyze the records you provide.</p><div class="case-meta"><span id="case-total">0 cases</span><span id="event-total">0 events</span><span>Private to your account</span></div></div><button class="primary-btn" id="new-case-btn">＋ New investigation</button></section>
+  <header class="topbar"><div><div class="eyebrow">SECURITY OPERATIONS / INVESTIGATIONS</div><h1>Investigation overview</h1></div><div class="top-actions"><span class="env-pill"><i></i> AUTHENTICATED</span><button class="secondary-btn" id="sign-out">Sign out</button></div></header>
+  <section class="case-banner"><div class="case-copy"><div class="case-kicker">PRIVATE INVESTIGATION WORKSPACE</div><h2>Investigate your security events</h2><p>Upload your own authentication, application, server or audit logs. SentinelX will analyze the records you provide.</p><div class="case-meta"><span id="case-total">0 cases</span><span id="event-total">0 events</span><span>Shared demo workspace</span></div></div><button class="primary-btn" id="new-case-btn">＋ New investigation</button></section>
   <section class="metric-grid">
-   <article class="metric"><div class="metric-head">YOUR CASES</div><div class="metric-value" id="metric-cases">0</div><div class="metric-foot">Uploaded investigations</div></article>
+   <article class="metric"><div class="metric-head">WORKSPACE CASES</div><div class="metric-value" id="metric-cases">0</div><div class="metric-foot">Uploaded investigations</div></article>
    <article class="metric"><div class="metric-head">EVENTS COLLECTED</div><div class="metric-value" id="metric-events">0</div><div class="metric-foot">Records in your cases</div></article>
    <article class="metric"><div class="metric-head">ACTIVITY EVENTS</div><div class="metric-value" id="metric-activity">0</div><div class="metric-foot">Your workspace activity</div></article>
    <article class="metric"><div class="metric-head">LATEST STATUS</div><div class="metric-value status-value" id="metric-status">Ready</div><div class="metric-foot" id="metric-status-foot">No investigation running</div></article>
   </section>
   <section class="content-grid" id="cases">
    <article class="panel">
-    <div class="panel-head"><div><div class="eyebrow">YOUR EVIDENCE</div><h3>Investigation cases</h3></div><span class="tiny-tag" id="case-badge">0 CASES</span></div>
+    <div class="panel-head"><div><div class="eyebrow">SHARED EVIDENCE</div><h3>Investigation cases</h3></div><span class="tiny-tag" id="case-badge">0 CASES</span></div>
     <div id="case-list" class="case-list"><div class="empty-state">No cases yet. Upload a CSV, JSON or JSONL event file to begin.</div></div>
    </article>
    <article class="panel">
@@ -60,7 +58,7 @@
     <div class="event-preview" id="event-preview"></div>
    </article>
    <article class="panel" id="activity">
-    <div class="panel-head"><div><div class="eyebrow">AUDIT TRAIL</div><h3>Recent account activity</h3></div><span class="tiny-tag neutral">PRIVATE</span></div>
+    <div class="panel-head"><div><div class="eyebrow">AUDIT TRAIL</div><h3>Recent workspace activity</h3></div><span class="tiny-tag neutral">PRIVATE</span></div>
     <div id="activity-list" class="activity-list"><div class="empty-state">No activity recorded yet.</div></div>
    </article>
   </section>
