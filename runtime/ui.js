@@ -346,6 +346,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       </div>
       <label>AI provider <select id="ns-provider" required>
   <option value="">Choose your provider</option>
+  <option value="custom">Custom OpenAI-compatible endpoint</option>
   ${API_KEY_PROVIDERS.filter((provider) => provider.button !== false).map((provider) => `<option value="${escapeHtml(provider.name)}">${escapeHtml(provider.name)}</option>`).join("")}
 </select></label>
 <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste the key for your selected provider" required aria-required="true"></label>
@@ -1133,7 +1134,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // The provider whose settings the form holds. Another key from the same provider
   // does not fill in that provider's defaults again.
   let formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === routerEl.value) || null;
-  if (providerEl) providerEl.value = formProvider?.name || "";
+  if (providerEl) providerEl.value = formProvider?.name || (routerEl.value ? "custom" : "");
   OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
@@ -1158,7 +1159,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     profileNameEl.value = profile.name || "";
     keyEl.value = getByokProfileKey(profile);
     formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === resolveByokRouter(profile.router || "")) || null;
-    if (providerEl) providerEl.value = formProvider?.name || "";
+    if (providerEl) providerEl.value = formProvider?.name || (routerEl.value ? "custom" : "");
     refreshKeyHelp();
     modelEl.value = profile.model || "";
     routerEl.value = resolveByokRouter(profile.router || "");
@@ -1353,6 +1354,20 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshHint();
   });
   providerEl?.addEventListener("change", () => {
+    if (providerEl.value === "custom") {
+      formProvider = null;
+      keyEl.value = "";
+      routerEl.value = "";
+      modelEl.value = "";
+      profileNameEl.value = "Custom provider";
+      profileEl.value = "";
+      refreshKeyHelp();
+      refreshHint();
+      setProfileHint("Enter an OpenAI-compatible endpoint URL and a model it supports.");
+      root.querySelector(".ns-settings-advanced").open = true;
+      routerEl.focus();
+      return;
+    }
     const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === providerEl.value);
     if (!provider) return;
     if (formProvider && formProvider.name !== provider.name) {
@@ -1362,7 +1377,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     applyProviderDefaults(provider, provider.name + " selected. Create a key with this provider, then paste it above.");
     root.querySelector(".ns-settings-advanced").open = true;
   });
-  routerEl.addEventListener("input", refreshHint);
+  routerEl.addEventListener("input", () => {
+    const matching = API_KEY_PROVIDERS.find((provider) => provider.router === routerEl.value.trim());
+    if (matching) {
+      formProvider = matching;
+      if (providerEl) providerEl.value = matching.name;
+    } else if (formProvider && routerEl.value.trim() !== formProvider.router) {
+      formProvider = null;
+      if (providerEl) providerEl.value = "custom";
+      keyEl.value = "";
+      refreshKeyHelp();
+    }
+    refreshHint();
+  });
   modelEl.addEventListener("input", () => {
     const normalized = normalizeModelName(modelEl.value);
     if (normalized !== modelEl.value.trim() && normalized) modelEl.value = normalized;
