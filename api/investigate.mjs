@@ -1,4 +1,4 @@
-const MODEL="gemini-2.5-flash";
+const MODEL="gemini-3.5-flash-lite";
 function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data));}
 function cfg(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase config missing");return{url:url.replace(/\/$/,""),key};}
 async function auth(req){const a=req.headers.authorization||"";if(!a.startsWith("Bearer "))return null;const token=a.slice(7),{url,key}=cfg();const r=await fetch(url+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}});if(!r.ok)return null;const u=await r.json();return u?.id?{id:u.id,token}:null;}
@@ -42,7 +42,22 @@ export default async function handler(req,res){
    "Case: "+JSON.stringify(cases[0]),"Analyst request: "+request,"Evidence coverage: "+evidenceCoverage,"Events: "+JSON.stringify(evidence)
   ].join("\n\n");
   const modelRes=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+MODEL+":generateContent?key="+encodeURIComponent(apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:2200,responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{title:{type:"STRING"},summary:{type:"STRING"},findings:{type:"ARRAY",items:{type:"STRING"}},severity:{type:"STRING"},confidence:{type:"STRING"},limitations:{type:"STRING"},recommended_actions:{type:"ARRAY",items:{type:"STRING"}}},required:["title","summary","findings","severity","confidence","limitations","recommended_actions"]}}})});
-  const md=await modelRes.json();if(!modelRes.ok){console.error("Gemini error",md?.error?.message);return send(res,502,{error:"Gemini could not analyze these records. Check your API key and quota."});}
+  const md=await modelRes.json().catch(()=>({}));
+  if(!modelRes.ok){
+   const providerError=md?.error||{};
+   const providerMessage=String(providerError.message||"Unknown Gemini API error").slice(0,500);
+   const providerStatus=String(providerError.status||"").slice(0,80);
+   const providerCode=Number(providerError.code)||modelRes.status;
+   console.error("Gemini investigation error:",JSON.stringify({http_status:modelRes.status,code:providerCode,status:providerStatus,message:providerMessage,model:MODEL}));
+   const quotaError=modelRes.status===429||providerStatus==="RESOURCE_EXHAUSTED";
+   const unavailable=modelRes.status===404||providerStatus==="NOT_FOUND";
+   const message=unavailable
+    ?"The configured Gemini model "+MODEL+" is unavailable for this API key. Check model access in Google AI Studio."
+    :quotaError
+     ?"Gemini quota or rate limit reached for "+MODEL+". Check the model's quota and billing in Google AI Studio."
+     :"Gemini request failed ("+modelRes.status+") for "+MODEL+": "+providerMessage;
+   return send(res,502,{error:message,model:MODEL,provider_status:modelRes.status,provider_code:providerCode});
+  }
   const output=md?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();if(!output)return send(res,502,{error:"Gemini returned no analysis."});
   let result;try{result=JSON.parse(output);}catch{return send(res,502,{error:"Gemini returned an invalid report. Retry the investigation."});}
   result.title=String(result.title||"Investigation report").slice(0,180);
