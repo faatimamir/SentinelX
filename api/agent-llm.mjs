@@ -41,11 +41,27 @@ function toGeminiMessages(messages){
   }
   return {contents,system};
 }
+function geminiSchema(schema){
+  if(!schema||typeof schema!=="object")return {type:"OBJECT",properties:{}};
+  const allowed=new Set(["type","description","properties","required","items","enum","format","nullable"]);
+  const out={};
+  for(const [key,value] of Object.entries(schema)){
+    if(!allowed.has(key))continue;
+    if(key==="type"&&typeof value==="string")out.type=value.toUpperCase();
+    else if(key==="properties"&&value&&typeof value==="object"){
+      out.properties={};
+      for(const [name,child] of Object.entries(value))out.properties[name]=geminiSchema(child);
+    }else if(key==="items")out.items=geminiSchema(value);
+    else out[key]=value;
+  }
+  if(!out.type)out.type="OBJECT";
+  return out;
+}
 function functionDeclarations(tools){
   return (Array.isArray(tools)?tools:[]).map(item=>item?.function).filter(fn=>fn?.name).slice(0,32).map(fn=>({
     name:String(fn.name).replace(/[^a-zA-Z0-9_]/g,"_").slice(0,64),
     description:String(fn.description||"").slice(0,1000),
-    parameters:fn.parameters&&typeof fn.parameters==="object"?fn.parameters:{type:"OBJECT",properties:{}}
+    parameters:geminiSchema(fn.parameters)
   }));
 }
 async function authenticate(req){
