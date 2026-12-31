@@ -21,9 +21,9 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
+    "base_url": "https://sentinelx-ebon.vercel.app/api/agent-llm",
     "mock": false,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "publisher_funded": true
   },
   "allowed_peers": [],
   "peer_policy": {
@@ -62,7 +62,7 @@
     "mode": "static",
     "self_contained_runtime": true,
     "browser_mock": false,
-    "direct_byok": true,
+    "direct_byok": false,
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
   },

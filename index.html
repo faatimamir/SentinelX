@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220">
-<meta name="description" content="SentinelX — investigate security events from your own logs."><title>SentinelX · Security investigation workspace</title><link rel="stylesheet" href="styles.css">
+<meta name="description" content="SentinelX — investigate security events from your own logs."><title>SentinelX · Security investigation</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="auth-screen" class="auth-screen">
  <div class="auth-card">
   <a class="brand" href="#"><span class="brand-mark">S</span><span>sentinel<span class="brand-x">x</span><small>SECURITY INVESTIGATION</small></span></a>
   <div class="eyebrow">PRIVATE INVESTIGATION WORKSPACE</div><h1 id="auth-title">Sign in to SentinelX</h1>
-  <p class="auth-copy">Create an account or sign in to upload security logs and investigate activity. Each account has a private workspace.</p>
+  <p class="auth-copy">Create an account or sign in to investigate your security logs. Your cases and reports stay private to your account.</p>
   <form id="auth-form">
    <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="analyst@company.com">
    <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
@@ -17,64 +17,75 @@
   </form>
   <p class="auth-error" id="auth-message" role="status"></p>
   <button class="text-btn" id="auth-toggle" type="button">New here? Create an account</button>
-  <p class="auth-foot">Passwords are handled by Supabase Auth. SentinelX never stores plaintext passwords.</p>
+  <p class="auth-foot">Your password is handled securely by Supabase Auth.</p>
  </div>
 </div>
-<div id="app-shell" class="shell" hidden>
- <aside class="sidebar">
+<div id="app-shell" class="simple-shell" hidden>
+ <header class="simple-header">
   <a class="brand" href="#"><span class="brand-mark">S</span><span>sentinel<span class="brand-x">x</span><small>SECURITY INVESTIGATION</small></span></a>
-  <div class="workspace-label">WORKSPACE</div>
-  <nav class="nav"><a class="nav-item active" href="#overview">▦ &nbsp; Overview</a><a class="nav-item" href="#cases">▣ &nbsp; Cases & evidence</a><a class="nav-item" href="#activity">◷ &nbsp; Activity log</a><a class="nav-item" href="#reports">▤ &nbsp; Reports</a></nav>
-  <div class="sidebar-bottom"><div class="network-card"><span class="pulse"></span><div><b>Private workspace</b><small>Account-scoped evidence</small></div></div><a class="side-link" href="https://github.com/faatimamir/SentinelX" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
- </aside>
- <main class="main" id="overview">
-  <header class="topbar"><div><div class="eyebrow">SECURITY OPERATIONS / INVESTIGATIONS</div><h1>Investigation overview</h1></div><div class="top-actions"><span class="env-pill"><i></i> AUTHENTICATED</span><span class="user-email" id="user-email"></span><button class="secondary-btn" id="sign-out">Sign out</button></div></header>
-  <section class="case-banner"><div class="case-copy"><div class="case-kicker">PRIVATE INVESTIGATION WORKSPACE</div><h2>Investigate your security events</h2><p>Upload your own authentication, application, server or audit logs. SentinelX will analyze the records you provide.</p><div class="case-meta"><span id="case-total">0 cases</span><span id="event-total">0 events</span><span>Private to your account</span></div></div><button class="primary-btn" id="new-case-btn">＋ New investigation</button></section>
-  <section class="metric-grid">
-   <article class="metric"><div class="metric-head">YOUR CASES</div><div class="metric-value" id="metric-cases">0</div><div class="metric-foot">Uploaded investigations</div></article>
-   <article class="metric"><div class="metric-head">EVENTS COLLECTED</div><div class="metric-value" id="metric-events">0</div><div class="metric-foot">Records in your cases</div></article>
-   <article class="metric"><div class="metric-head">ACTIVITY EVENTS</div><div class="metric-value" id="metric-activity">0</div><div class="metric-foot">Your workspace activity</div></article>
-   <article class="metric"><div class="metric-head">LATEST STATUS</div><div class="metric-value status-value" id="metric-status">Ready</div><div class="metric-foot" id="metric-status-foot">No investigation running</div></article>
+  <div class="simple-user"><span class="env-pill"><i></i> PRIVATE WORKSPACE</span><span class="user-email" id="user-email"></span><button class="secondary-btn" id="sign-out">Sign out</button></div>
+ </header>
+ <main class="simple-main">
+  <section class="simple-intro">
+   <div class="eyebrow">SENTINELX SECURITY WORKSPACE</div>
+   <h1>What would you like to investigate?</h1>
+   <p>Upload your security logs. We'll combine them and create one report for you.</p>
   </section>
-  <section class="content-grid" id="cases">
-   <article class="panel">
-    <div class="panel-head"><div><div class="eyebrow">YOUR EVIDENCE</div><h3>Investigation cases</h3></div><span class="tiny-tag" id="case-badge">0 CASES</span></div>
-    <div id="case-list" class="case-list"><div class="empty-state">No cases yet. Upload a CSV, JSON or JSONL event file to begin.</div></div>
-   </article>
-   <article class="panel">
-    <div class="panel-head"><div><div class="eyebrow">COLLECT EVIDENCE</div><h3>Upload event logs</h3></div><span class="tiny-tag neutral">CSV · JSON · JSONL</span></div>
-    <form id="upload-form" class="upload-form">
-     <label for="case-title">Case name</label><input id="case-title" required maxlength="180" placeholder="e.g. Suspicious admin sign-ins">
-     <label for="event-file">Log file</label><input id="event-file" type="file" accept=".csv,.json,.jsonl,.ndjson,application/json,text/csv" required>
-     <p class="panel-note">Supported formats: CSV with a header row, JSON array of objects, or JSON Lines. Maximum 5,000 events per upload. Remove passwords, tokens and secrets before uploading.</p>
-     <button class="primary-btn" id="upload-btn" type="submit">Upload and index evidence</button>
-     <p id="upload-message" class="form-message" role="status"></p>
-    </form>
-   </article>
+  <section class="panel upload-panel">
+   <div class="upload-heading">
+    <div class="step-number">1</div>
+    <div><h2>Upload your log files</h2><p>Select all the files for this investigation at once.</p></div>
+   </div>
+   <form id="upload-form" class="upload-form">
+    <input id="case-title" type="hidden" value="">
+    <label class="drop-zone" id="drop-zone" for="event-file">
+     <span class="upload-icon" aria-hidden="true">↑</span>
+     <strong>Choose files to upload</strong>
+     <span>or drag and drop them here</span>
+     <small>CSV, JSON or JSONL · Up to 30 files · 5,000 events total</small>
+     <input id="event-file" type="file" multiple accept=".csv,.json,.jsonl,.ndjson,application/json,text/csv" required>
+    </label>
+    <div class="selected-files" id="selected-files" hidden>
+     <div class="selected-files-head"><strong id="file-count">0 files selected</strong><button type="button" class="text-btn" id="clear-files">Clear all</button></div>
+     <div id="file-list" class="file-list"><span>No files selected yet.</span></div>
+    </div>
+    <p class="upload-privacy">Only upload logs you’re authorized to investigate. Remove passwords, API keys and other secrets first.</p>
+    <button class="primary-btn upload-submit" id="upload-btn" type="submit" disabled>Upload files and generate report</button>
+    <p id="upload-message" class="form-message" role="status" aria-live="polite"></p>
+   </form>
   </section>
-  <section class="content-grid lower-grid">
-   <article class="panel">
-    <div class="panel-head"><div><div class="eyebrow">CASE DETAILS</div><h3 id="selected-title">Select a case</h3></div><span class="tiny-tag neutral" id="selected-count">NO CASE SELECTED</span></div>
-    <p class="panel-note" id="selected-description">Choose an uploaded case to review its events and run an investigation.</p>
-    <div class="selected-actions"><button class="primary-btn" id="run-investigation" disabled>✦ Run Gemini investigation</button><button class="secondary-btn" id="refresh-cases">Refresh</button></div>
-    <div class="event-preview" id="event-preview"></div>
-   </article>
-   <article class="panel" id="activity">
-    <div class="panel-head"><div><div class="eyebrow">AUDIT TRAIL</div><h3>Recent account activity</h3></div><span class="tiny-tag neutral">PRIVATE</span></div>
-    <div id="activity-list" class="activity-list"><div class="empty-state">No activity recorded yet.</div></div>
-   </article>
+  <section class="panel results-panel" id="results-panel" hidden>
+   <div class="results-heading">
+    <div class="step-number">2</div>
+    <div><h2>Your investigation report</h2><p id="report-subtitle">Your combined findings will appear here.</p></div>
+    <span class="tiny-tag neutral" id="report-state">WAITING</span>
+   </div>
+   <div id="result-summary" class="result-summary" hidden></div>
+   <div id="report-content" class="empty-state">Your report will appear here after the files have been analyzed.</div>
   </section>
-  <section class="panel report-panel" id="reports">
-   <div class="panel-head"><div><div class="eyebrow">GEMINI ANALYSIS</div><h3>Investigation report</h3></div><span class="tiny-tag neutral" id="report-state">NO REPORT</span></div>
-   <div id="report-content" class="empty-state">Run an investigation on one of your uploaded cases to generate a report.</div>
-  </section>
-  <section class="assistant-section" id="assistant">
-   <div class="assistant-heading"><div><div class="eyebrow">OPEN AGENT INVESTIGATION NETWORK</div><h2>Ask SentinelX</h2><p>Specialist agents can inspect the currently selected case and prepare evidence-linked findings.</p></div><span class="open-badge"><i></i> NETWORK AVAILABLE</span></div>
-   <p class="assistant-note">The browser agent network uses the model provider you select in its settings. It can access only the case selected in this signed-in workspace.</p>
-   <p id="assistant-status" role="status">Loading investigation network…</p>
-   <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
-  </section>
-  <footer><span>SENTINELX · PRIVATE CYBER INVESTIGATION</span><span>Evidence is limited to files and events you provide · Human review required</span></footer>
+  <details class="advanced-section history-section">
+   <summary><span>Previous investigations</span><span class="history-count" id="case-badge">0 saved</span></summary>
+   <section class="history-content">
+    <p class="section-hint">Open an earlier investigation to review its report and evidence.</p>
+    <div id="case-list" class="case-list"><div class="empty-state">Your saved investigations will appear here.</div></div>
+    <div class="selected-evidence" id="selected-evidence" hidden>
+     <h3 id="selected-title">Evidence preview</h3>
+     <p class="panel-note" id="selected-description"></p>
+     <details class="evidence-details"><summary>View uploaded events</summary><div class="event-preview" id="event-preview"></div></details>
+    </div>
+    <button class="secondary-btn" id="refresh-cases" type="button">Refresh list</button>
+   </section>
+  </details>
+  <details class="advanced-section agent-section" id="agent-section" hidden>
+   <summary><span>Ask SentinelX about this investigation</span><span class="agent-summary-note">Optional</span></summary>
+   <section class="assistant-section">
+    <p class="section-hint">Ask follow-up questions about the investigation you currently have open. The assistant uses the Gemini provider configured by SentinelX.</p>
+    <p id="assistant-status" role="status">Loading investigation assistant…</p>
+    <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><details class="agent-settings-hidden" hidden><summary>Provider settings</summary><div data-ns-slot="settings"></div></details></div>
+   </section>
+  </details>
+  <footer><span>SENTINELX</span><span>AI-generated findings require human review.</span></footer>
+ </main>
  </main>
 </div>
 <script type="module" src="script.js"></script><script type="module" src="site.js"></script>

@@ -53,7 +53,7 @@ export function browserMockCompletion(messages = [], tools = []) {
 // Authorization.
 
 export class LlmClient {
-  constructor({ baseUrl, apiKey, trace, mock, publisherFunded }) {
+  constructor({ baseUrl, apiKey, trace, mock, publisherFunded, getAuthHeaders }) {
     this.baseUrl = (baseUrl || "").replace(/\/$/, "");
     this.trace = trace;
     this.mock = !!mock;
@@ -61,6 +61,7 @@ export class LlmClient {
     // never receives the visitor's.
     this.publisherFunded = !!publisherFunded;
     this.apiKey = this.publisherFunded ? "" : apiKey || "";
+    this.getAuthHeaders = typeof getAuthHeaders === "function" ? getAuthHeaders : null;
   }
 
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
@@ -117,9 +118,11 @@ export class LlmClient {
         });
         return result;
       }
+      const authHeaders = this.getAuthHeaders ? await this.getAuthHeaders() : {};
       const headers = {
         "Content-Type": "application/json",
         ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
+        ...(authHeaders && typeof authHeaders === "object" ? authHeaders : {}),
       };
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";

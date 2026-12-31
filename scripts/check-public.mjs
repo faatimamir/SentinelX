@@ -6,7 +6,7 @@ const files = [
   "agent-manifest.json", "sentinelx.network.json", "links.json", "agent-mcp.json", "openapi.json",
   ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json",
   "bridge/action-bridge.html", "bridge/agent-manifest.json", "bridge/bridge-actions.js",
-  "runtime/index.js"
+  "runtime/index.js", "runtime/engine.js", "runtime/llm.js"
 ];
 for (const file of files) {
   const [source, published] = await Promise.all([
