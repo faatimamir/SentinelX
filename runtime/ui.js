@@ -1134,7 +1134,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // The provider whose settings the form holds. Another key from the same provider
   // does not fill in that provider's defaults again.
   let formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === routerEl.value) || null;
-  if (providerEl) providerEl.value = formProvider?.name || (routerEl.value ? "custom" : "");
+  if (providerEl) providerEl.value = formProvider?.name || (engine.routerOverride || selectedProfile?.router ? "custom" : "");
   OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
@@ -1159,7 +1159,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     profileNameEl.value = profile.name || "";
     keyEl.value = getByokProfileKey(profile);
     formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === resolveByokRouter(profile.router || "")) || null;
-    if (providerEl) providerEl.value = formProvider?.name || (routerEl.value ? "custom" : "");
+    if (providerEl) providerEl.value = formProvider?.name || (profile.router ? "custom" : "");
     refreshKeyHelp();
     modelEl.value = profile.model || "";
     routerEl.value = resolveByokRouter(profile.router || "");
