@@ -21,7 +21,7 @@ SentinelX lets analysts upload security logs, investigate their own cases and sa
 - Network definition: `https://sentinelx-ebon.vercel.app/sentinelx.network.json`
 - Browser agent manifest: `https://sentinelx-ebon.vercel.app/agent-manifest.json`
 
-The vendored Open Agentic Web runtime executes the network in the visitor's browser. SentinelX uses publisher-funded inference through its authenticated Gemini router by default; visitors do not need to provide an API key. The runtime supports provider setup, but direct BYOK is not currently enabled in the published manifest. BYOK is optional rather than a prerequisite for publisher-funded inference.
+The vendored Open Agentic Web runtime executes the network in the visitor's browser. SentinelX uses publisher-funded inference through its Gemini router by default, so visitors can use the agent without an API key. Direct BYOK is also enabled as an optional choice: visitors can configure supported providers such as Google AI Studio (Gemini), OpenAI, Anthropic, Groq or OpenRouter in AI model settings. Provider compatibility and model tool-calling support still apply; arbitrary API keys are not interchangeable. BYOK profiles are stored in the visitor's browser, and a key is sent only to the router selected for that profile. It is not sent to SentinelX's application APIs, included in network manifests, or shared with peer agents.
 
 The agent network operates on the selected case loaded in the signed-in user's browser. Its local website actions read the selected case's events and can save an investigation report. Saving a report is a write to the authenticated user's private workspace; it does not perform actions on monitored systems.
 
