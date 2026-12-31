@@ -62,7 +62,7 @@
     "mode": "static",
     "self_contained_runtime": true,
     "browser_mock": false,
-    "direct_byok": false,
+    "direct_byok": true,
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
   },
