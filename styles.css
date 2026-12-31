@@ -121,3 +121,9 @@
 #agent-app [data-ns-slot="settings"]{display:none!important}
 #agent-app [data-ns-slot="chat"]{min-width:0}
 .agent-section[hidden],.results-panel[hidden],.selected-files[hidden]{display:none!important}
+
+
+.agent-settings-hidden{display:none!important}
+.agent-section .ns-action-status{display:none!important}
+.agent-section #agent-app [data-ns-slot="header"],
+.agent-section #agent-app [data-ns-slot="agents"]{display:none!important}
