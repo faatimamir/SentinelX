@@ -7,6 +7,8 @@ try {
     originUrl:base.href,
     sandboxWorkerUrl:new URL("runtime/sandbox-worker.js", base).href,
     byokKey:"",
+    router:"",
+    model:"",
     getAuthHeaders:async()=>{
       if(typeof window.sentinelxGetAgentHeaders!=="function")throw new Error("Sign in to use the SentinelX agent network.");
       return await window.sentinelxGetAgentHeaders();
