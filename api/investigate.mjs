@@ -27,11 +27,11 @@ export default async function handler(req,res){
   const request=String(body.request||"Analyze the supplied security events, identify unusual activity, reconstruct a timeline, and recommend further evidence to collect.").slice(0,2000);
   const evidence=[];let evidenceChars=0;
   for(const event of events){
-   if(evidence.length>=1200)break;
+   if(evidence.length>=5000)break;
    const item={event_id:event.id,timestamp:event.event_time,event_type:event.event_type,source_file:event.normalized?.source_file||event.raw?._sentinelx_source_file||null,record:event.raw};
    let serialized=JSON.stringify(item);
    if(serialized.length>1800){item.record={truncated_record:serialized.slice(0,1700)};serialized=JSON.stringify(item);}
-   if(evidenceChars+serialized.length>300000)break;
+   if(evidenceChars+serialized.length>800000)break;
    evidence.push(item);evidenceChars+=serialized.length;
   }
   const evidenceCoverage=evidence.length===events.length?"All stored events were included.":("Only "+evidence.length+" of "+events.length+" stored events fit the safe model context limit; this report must state that limitation.");
