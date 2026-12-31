@@ -169,8 +169,14 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
 
 function saveByokStore(store) {
   const normalized = normalizeStore(store);
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(normalized)); } catch {}
-  writeCookieStore(normalized);
+  // Persistent profiles retain provider, router and model only. API keys stay
+  // in the active tab's sessionStorage, never in localStorage or cookies.
+  const safeStore = {
+    ...normalized,
+    profiles: normalized.profiles.map(({ key: _key, ...profile }) => profile),
+  };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(safeStore)); } catch {}
+  writeCookieStore(safeStore);
 }
 
 function readLocalStore() {
