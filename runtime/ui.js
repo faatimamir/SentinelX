@@ -1465,6 +1465,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const key = keyEl.value.trim();
     const model = normalizeModelName(modelEl.value);
     modelEl.value = model;
+    if (!formProvider && providerEl?.value !== "custom") {
+      setProfileHint("Choose an AI provider before entering your API key.", "warn");
+      providerEl?.focus();
+      return;
+    }
+    if (providerEl?.value === "custom" && !routerEl.value.trim()) {
+      setProfileHint("Enter the custom OpenAI-compatible endpoint URL before continuing.", "warn");
+      root.querySelector(".ns-settings-advanced").open = true;
+      routerEl.focus();
+      return;
+    }
     if (!key) {
       setProfileHint("API key is required. Paste your key above to continue.", "warn");
       root.querySelector(".ns-settings").open = true;
