@@ -3,7 +3,7 @@ const SUPABASE_URL="https://mijajipvnssqcfjbeton.supabase.co";
 const SUPABASE_KEY="sb_publishable_uGpNv-IpZasIUGirSjCFUQ_5uP6Z8bV";
 const SESSION_KEY="sentinelx.auth.session";
 const FAILED_KEY="sentinelx.failed.signins";
-let session=null, cases=[], selectedCase=null, selectedEvents=[], currentReports=[];
+let session=null, cases=[], selectedCase=null, selectedEvents=[], currentReports=[], lastUploadedFiles=[];
 const $=id=>document.getElementById(id);
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showAuth(message="",mode="signin"){ $("auth-screen").hidden=false;$("app-shell").hidden=true;$("auth-title").textContent=mode==="signup"?"Create your account":"Sign in to SentinelX";$("auth-submit").textContent=mode==="signup"?"Create account":"Sign in";$("auth-toggle").textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create an account";$("auth-message").textContent=message;$("auth-form").dataset.mode=mode;}
@@ -59,14 +59,14 @@ async function uploadCase(e){
   const data=await api("/api/cases",{method:"POST",body:JSON.stringify({title,files:parsedFiles.map(({filename,format,events})=>({filename,format,event_count:events.length})),events:merged})});
   await track("evidence_uploaded",{case_id:data.case.id,event_count:data.events_ingested,file_count:files.length,filenames:files.map(x=>x.name)});
   $("upload-message").textContent="Uploaded "+files.length+" files. Starting one combined Gemini analysis…";
-  $("upload-form").reset();renderSelectedFiles();
+  lastUploadedFiles=files.map(file=>({name:file.name,size:file.size}));$("upload-form").reset();renderSelectedFiles(lastUploadedFiles);
   await loadCases();await selectCase(data.case.id,false);
   await investigate();
  }catch(err){$("upload-message").textContent=err.message;}
  finally{button.disabled=false;}
 }
-function renderSelectedFiles(){
- const files=[...$("event-file").files];
+function renderSelectedFiles(items){
+ const files=items||[...$("event-file").files];
  $("file-list").innerHTML=files.length?files.map(file=>'<span class="file-chip">'+escapeHtml(file.name)+' · '+(file.size/1024).toFixed(1)+' KB</span>').join(""):"<span>No files selected yet.</span>";
 }
 async function investigate(){
@@ -94,4 +94,4 @@ async function start(){try{const raw=localStorage.getItem(SESSION_KEY);if(!raw){
 $("auth-form").addEventListener("submit",async e=>{e.preventDefault();const mode=$("auth-form").dataset.mode,email=$("auth-email").value.trim(),password=$("auth-password").value;$("auth-submit").disabled=true;$("auth-message").textContent="Please wait…";try{if(mode==="signup"){const data=await authRequest("signup",{email,password});if(!data.access_token){$("auth-message").textContent="Email confirmation is still enabled. Disable Confirm email in Supabase Auth settings, then try again.";return;}session={...data,user:data.user};saveSession(session);}else{const data=await authRequest("token?grant_type=password",{email,password});session={...data,user:data.user};saveSession(session);}showApp();await track("login_success",{auth_method:"email_password"});const failed=Number(localStorage.getItem(FAILED_KEY)||"0");for(let i=0;i<failed;i++)await track("login_failed",{observed_on_this_browser:true,sequence:i+1});localStorage.removeItem(FAILED_KEY);await loadCases();}catch(err){if(mode==="signin"){const count=Number(localStorage.getItem(FAILED_KEY)||"0");localStorage.setItem(FAILED_KEY,String(Math.min(count+1,10)));} $("auth-message").textContent=err.message;}finally{$("auth-submit").disabled=false;}});
 $("auth-toggle").addEventListener("click",()=>showAuth("",$("auth-form").dataset.mode==="signup"?"signin":"signup"));
 $("sign-out").addEventListener("click",async()=>{await track("logout");try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:authHeaders()});}catch{}saveSession(null);session=null;selectedCase=null;showAuth("You have signed out.");});
-window.sentinelxGetAgentHeaders=async()=>{await ensureSession();return {Authorization:"Bearer "+session.access_token};};$("event-file").addEventListener("change",renderSelectedFiles);$("upload-form").addEventListener("submit",uploadCase);$("refresh-cases").addEventListener("click",loadCases);start();
+window.sentinelxGetAgentHeaders=async()=>{await ensureSession();return {Authorization:"Bearer "+session.access_token};};$("event-file").addEventListener("change",()=>{lastUploadedFiles=[];renderSelectedFiles();});$("upload-form").addEventListener("submit",uploadCase);$("refresh-cases").addEventListener("click",loadCases);start();
