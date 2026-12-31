@@ -10,7 +10,7 @@ SentinelX lets analysts upload security logs, investigate their own cases and sa
 - Private per-user cases and event records protected by Supabase row-level security.
 - CSV, JSON and JSONL evidence ingestion.
 - Account activity audit trail for successful sign-ins, sign-outs, page views, uploads and investigations.
-- Gemini 3.5 Flash Lite investigation reports grounded in uploaded event records.
+- AI-generated investigation reports grounded in uploaded event records.
 - A browser-executed agent network with log triage, evidence correlation, timeline reconstruction and report writing roles.
 - An external REST API with capability discovery and an OpenAPI specification.
 
@@ -21,7 +21,7 @@ SentinelX lets analysts upload security logs, investigate their own cases and sa
 - Network definition: `https://sentinelx-ebon.vercel.app/sentinelx.network.json`
 - Browser agent manifest: `https://sentinelx-ebon.vercel.app/agent-manifest.json`
 
-The vendored Open Agentic Web runtime executes the network in the visitor's browser. SentinelX uses publisher-funded inference through its Gemini router by default, so visitors can use the agent without an API key. Direct BYOK is also enabled as an optional choice: visitors can configure supported providers such as Google AI Studio (Gemini), OpenAI, Anthropic, Groq or OpenRouter in AI model settings. Provider compatibility and model tool-calling support still apply; arbitrary API keys are not interchangeable. BYOK profiles are stored in the visitor's browser, and a key is sent only to the router selected for that profile. It is not sent to SentinelX's application APIs, included in network manifests, or shared with peer agents.
+The vendored Open Agentic Web runtime executes the network in the visitor's browser. Visitors can use the site-provided default inference without configuring a key, or optionally bring their own provider credentials in AI model settings. The settings support provider presets and a custom router URL and model, so users can connect compatible services without being locked to one provider. The selected service must support the runtime's chat-completions and tool-calling format and allow browser requests (CORS). BYOK profiles are stored in the visitor's browser. A key is sent only to the router selected for that profile; it is not sent to SentinelX application APIs, included in network manifests, or shared with peer agents.
 
 The agent network operates on the selected case loaded in the signed-in user's browser. Its local website actions read the selected case's events and can save an investigation report. Saving a report is a write to the authenticated user's private workspace; it does not perform actions on monitored systems.
 
@@ -49,14 +49,14 @@ The REST API is a separate integration, not a native MCP server; the manifest st
 
 ## Run locally
 
-Requires Node.js 22 or newer. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `GEMINI_API_KEY` in your local environment, then run:
+Requires Node.js 22 or newer. Configure the server-side secrets listed in `.env.example`, then run:
 
 ```bash
 npm run serve
 npm run check
 ```
 
-The browser uses Supabase Auth directly. Never place a Gemini API key or Supabase service-role key in browser code.
+The browser uses Supabase Auth directly. Never place a server-side model credential or Supabase service-role key in browser code.
 
 ## Evidence and safety
 
