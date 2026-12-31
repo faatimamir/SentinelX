@@ -32,5 +32,8 @@ assert.deepEqual(links.exports.map(item => item.network), ["sentinelx"]);
 assert.deepEqual(bridge.networks.map(item => item.name), ["sentinelx"]);
 assert.deepEqual(bridge.actions.agentTools ?? [], [], "bridge must not expose local writes to other sites");
 assert.equal(manifest.deployment.self_contained_runtime, true, "the reference runtime is vendored with the site");
+assert.equal(manifest.llm_router.publisher_funded, true, "publisher-funded inference must be explicitly declared");
+assert.equal(manifest.deployment.direct_byok, false, "do not claim direct BYOK is enabled when publisher-funded routing is configured");
+assert.equal(network.llm_config.model_name, "gemini-3.5-flash-lite", "network model must match the configured Gemini router model");
 assert.equal(bridge.actions.module, "./bridge-actions.js");
 console.log("SentinelX manifest and network checks passed.");
