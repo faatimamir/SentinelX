@@ -26,44 +26,66 @@
   <div class="simple-user"><span class="env-pill"><i></i> PRIVATE WORKSPACE</span><span class="user-email" id="user-email"></span><button class="secondary-btn" id="sign-out">Sign out</button></div>
  </header>
  <main class="simple-main">
-  <section class="simple-intro"><div class="eyebrow">CYBER INVESTIGATION</div><h1>Investigate your security logs</h1><p>Upload all your log files together. SentinelX combines the evidence and generates one report.</p></section>
+  <section class="simple-intro">
+   <div class="eyebrow">SENTINELX SECURITY WORKSPACE</div>
+   <h1>What would you like to investigate?</h1>
+   <p>Upload your security logs. We'll combine them and create one report for you.</p>
+  </section>
   <section class="panel upload-panel">
-   <div class="panel-head"><div><div class="eyebrow">STEP 1 · ADD EVIDENCE</div><h3>Upload log files</h3></div><span class="tiny-tag neutral">CSV · JSON · JSONL</span></div>
+   <div class="upload-heading">
+    <div class="step-number">1</div>
+    <div><h2>Upload your log files</h2><p>Select all the files for this investigation at once.</p></div>
+   </div>
    <form id="upload-form" class="upload-form">
-    <label for="case-title">Investigation name</label><input id="case-title" maxlength="180" placeholder="e.g. Suspicious admin sign-ins (optional)">
-    <label for="event-file">Choose files</label>
-    <input id="event-file" type="file" multiple accept=".csv,.json,.jsonl,.ndjson,application/json,text/csv" required>
-    <div id="file-list" class="file-list"><span>No files selected yet.</span></div>
-    <p class="panel-note">Select multiple files at once. Supported formats: CSV with a header row, JSON arrays or objects, and JSON Lines. Maximum 5,000 events combined per investigation. Remove passwords, tokens and secrets before uploading.</p>
-    <button class="primary-btn" id="upload-btn" type="submit">Upload files and analyze</button>
-    <p id="upload-message" class="form-message" role="status"></p>
+    <input id="case-title" type="hidden" value="">
+    <label class="drop-zone" id="drop-zone" for="event-file">
+     <span class="upload-icon" aria-hidden="true">↑</span>
+     <strong>Choose files to upload</strong>
+     <span>or drag and drop them here</span>
+     <small>CSV, JSON or JSONL · Up to 30 files · 5,000 events total</small>
+     <input id="event-file" type="file" multiple accept=".csv,.json,.jsonl,.ndjson,application/json,text/csv" required>
+    </label>
+    <div class="selected-files" id="selected-files" hidden>
+     <div class="selected-files-head"><strong id="file-count">0 files selected</strong><button type="button" class="text-btn" id="clear-files">Clear all</button></div>
+     <div id="file-list" class="file-list"><span>No files selected yet.</span></div>
+    </div>
+    <p class="upload-privacy">Only upload logs you’re authorized to investigate. Remove passwords, API keys and other secrets first.</p>
+    <button class="primary-btn upload-submit" id="upload-btn" type="submit" disabled>Upload files and generate report</button>
+    <p id="upload-message" class="form-message" role="status" aria-live="polite"></p>
    </form>
   </section>
-  <section class="panel results-panel" id="results-panel">
-   <div class="panel-head"><div><div class="eyebrow">STEP 2 · RESULTS</div><h3>Investigation report</h3></div><span class="tiny-tag neutral" id="report-state">WAITING FOR FILES</span></div>
+  <section class="panel results-panel" id="results-panel" hidden>
+   <div class="results-heading">
+    <div class="step-number">2</div>
+    <div><h2>Your investigation report</h2><p id="report-subtitle">Your combined findings will appear here.</p></div>
+    <span class="tiny-tag neutral" id="report-state">WAITING</span>
+   </div>
    <div id="result-summary" class="result-summary" hidden></div>
-   <div id="report-content" class="empty-state">Upload your log files and select “Upload files and analyze”. Your combined results will appear here.</div>
+   <div id="report-content" class="empty-state">Your report will appear here after the files have been analyzed.</div>
   </section>
-  <details class="advanced-section">
-   <summary>Evidence and previous investigations</summary>
-   <section class="panel">
-    <div class="panel-head"><div><div class="eyebrow">YOUR WORKSPACE</div><h3>Previous investigations</h3></div><span class="tiny-tag neutral" id="case-badge">0 CASES</span></div>
+  <details class="advanced-section history-section">
+   <summary><span>Previous investigations</span><span class="history-count" id="case-badge">0 saved</span></summary>
+   <section class="history-content">
+    <p class="section-hint">Open an earlier investigation to review its report and evidence.</p>
     <div id="case-list" class="case-list"><div class="empty-state">Your saved investigations will appear here.</div></div>
-    <div class="selected-actions"><button class="secondary-btn" id="refresh-cases">Refresh investigations</button></div>
-    <h3 id="selected-title" class="advanced-case-title">Evidence preview</h3>
-    <p class="panel-note" id="selected-description">Select a previous investigation to review its uploaded evidence.</p>
-    <div class="event-preview" id="event-preview"></div>
+    <div class="selected-evidence" id="selected-evidence" hidden>
+     <h3 id="selected-title">Evidence preview</h3>
+     <p class="panel-note" id="selected-description"></p>
+     <details class="evidence-details"><summary>View uploaded events</summary><div class="event-preview" id="event-preview"></div></details>
+    </div>
+    <button class="secondary-btn" id="refresh-cases" type="button">Refresh list</button>
    </section>
   </details>
-  <details class="advanced-section agent-section">
-   <summary>Ask SentinelX · specialist agent network</summary>
+  <details class="advanced-section agent-section" id="agent-section">
+   <summary><span>Ask SentinelX a question</span><span class="agent-summary-note">Optional · AI investigation assistant</span></summary>
    <section class="assistant-section">
-    <p class="panel-note">Ask follow-up questions about the selected investigation. SentinelX uses the Gemini key configured on the server; you don't need to add a separate provider key.</p>
-    <p id="assistant-status" role="status">Loading investigation network…</p>
+    <p class="section-hint">Ask follow-up questions about the investigation you currently have open. The assistant uses the Gemini provider configured by SentinelX.</p>
+    <p id="assistant-status" role="status">Loading investigation assistant…</p>
     <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
    </section>
   </details>
-  <footer><span>SENTINELX · PRIVATE CYBER INVESTIGATION</span><span>Evidence is limited to files and events you provide · Human review required</span></footer>
+  <footer><span>SENTINELX</span><span>AI-generated findings require human review.</span></footer>
+ </main>
  </main>
 </div>
 <script type="module" src="script.js"></script><script type="module" src="site.js"></script>
