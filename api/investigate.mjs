@@ -1,16 +1,18 @@
+import { requireDemoSession, db, DEMO_OWNER_ID } from "./_lib/demo-auth.mjs";
+
 const MODEL="gemini-2.5-flash";
 function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data));}
 function cfg(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase config missing");return{url:url.replace(/\/$/,""),key};}
 async function auth(req){const a=req.headers.authorization||"";if(!a.startsWith("Bearer "))return null;const token=a.slice(7),{url,key}=cfg();const r=await fetch(url+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}});if(!r.ok)return null;const u=await r.json();return u?.id?{id:u.id,token}:null;}
-async function db(user,path,options={}){const{url,key}=cfg();const r=await fetch(url+"/rest/v1/"+path,{...options,headers:{apikey:key,Authorization:"Bearer "+user.token,"Content-Type":"application/json",...(options.headers||{})}});const t=await r.text();if(!r.ok)throw new Error("Database error "+r.status+": "+t.slice(0,300));return t?JSON.parse(t):null;}
+async function db(path,options={}){const{url,key}=cfg();const r=await fetch(url+"/rest/v1/"+path,{...options,headers:{apikey:key,Authorization:"Bearer "+user.token,"Content-Type":"application/json",...(options.headers||{})}});const t=await r.text();if(!r.ok)throw new Error("Database error "+r.status+": "+t.slice(0,300));return t?JSON.parse(t):null;}
 export default async function handler(req,res){
  if(req.method!=="POST")return send(res,405,{error:"Method not allowed."});
  try{
-  const user=await auth(req);if(!user)return send(res,401,{error:"Sign in required."});
+  const user=requireDemoSession(req);if(!user)return send(res,401,{error:"Enter the demo password to continue."});
   const body=req.body&&typeof req.body==="object"?req.body:{};
   const caseId=String(body.case_id||"");
   if(!/^[0-9a-f-]{36}$/i.test(caseId))return send(res,400,{error:"Select a valid investigation case."});
-  const cases=await db(user,"sentinelx_cases?id=eq."+caseId+"&select=id,title,event_count,source_filename");
+  const cases=await db("sentinelx_cases?id=eq."+caseId+"&select=id,title,event_count,source_filename");
   if(!cases?.length)return send(res,404,{error:"Case not found."});
   if(body.action==="save_report"){
    const input=body.report&&typeof body.report==="object"?body.report:{};
@@ -18,10 +20,10 @@ export default async function handler(req,res){
    if(!summary)return send(res,400,{error:"A report summary is required."});
    const findings=Array.isArray(input.findings)?input.findings.slice(0,25).map(x=>String(x).slice(0,1000)):[];
    const limitations=String(input.limitations||"").slice(0,3000);
-   const rows=await db(user,"sentinelx_case_reports?select=id,case_id,title,summary,findings,limitations,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,owner_id:user.id,title,summary,findings,limitations})});
+   const rows=await db("sentinelx_case_reports?select=id,case_id,title,summary,findings,limitations,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,owner_id:DEMO_OWNER_ID,title,summary,findings,limitations})});
    return send(res,201,{ok:true,report:rows?.[0]});
   }
-  const events=await db(user,"sentinelx_events?case_id=eq."+caseId+"&select=id,event_time,event_type,raw,normalized&order=event_time.asc.nullslast&limit=500");
+  const events=await db("sentinelx_events?case_id=eq."+caseId+"&select=id,event_time,event_type,raw,normalized&order=event_time.asc.nullslast&limit=500");
   if(!events?.length)return send(res,400,{error:"This case has no events to investigate."});
   const apiKey=process.env.GEMINI_API_KEY;if(!apiKey)return send(res,503,{error:"Gemini is not configured. Add GEMINI_API_KEY in Vercel."});
   const request=String(body.request||"Analyze the supplied security events, identify unusual activity, reconstruct a timeline, and recommend further evidence to collect.").slice(0,2000);
@@ -43,8 +45,8 @@ export default async function handler(req,res){
   result.limitations=String(result.limitations||"").slice(0,3000);
   result.severity=["low","medium","high","critical"].includes(String(result.severity).toLowerCase())?String(result.severity).toLowerCase():"medium";
   result.confidence=["low","medium","high"].includes(String(result.confidence).toLowerCase())?String(result.confidence).toLowerCase():"low";
-  const runRows=await db(user,"sentinelx_runs?select=id,case_id,status,model,request,result,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,owner_id:user.id,status:"complete",model:MODEL,request,result})});
-  const run=runRows?.[0];const reports=await db(user,"sentinelx_case_reports?select=id,case_id,run_id,title,summary,findings,limitations,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,run_id:run?.id||null,owner_id:user.id,title:result.title,summary:result.summary,findings:result.findings,limitations:result.limitations})});
+  const runRows=await db("sentinelx_runs?select=id,case_id,status,model,request,result,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,owner_id:DEMO_OWNER_ID,status:"complete",model:MODEL,request,result})});
+  const run=runRows?.[0];const reports=await db("sentinelx_case_reports?select=id,case_id,run_id,title,summary,findings,limitations,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,run_id:run?.id||null,owner_id:DEMO_OWNER_ID,title:result.title,summary:result.summary,findings:result.findings,limitations:result.limitations})});
   return send(res,200,{ok:true,model:MODEL,run,report:reports?.[0],analysis:result});
  }catch(e){console.error("Investigation API",e);return send(res,500,{error:"Investigation failed. Check your account, case ownership and server configuration."});}
 }
