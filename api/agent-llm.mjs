@@ -1,4 +1,4 @@
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const MAX_REQUEST_CHARS = 350_000;
 
 function json(res,status,data){
@@ -99,8 +99,19 @@ export default async function handler(req,res){
     });
     const data=await upstream.json().catch(()=>({}));
     if(!upstream.ok){
-      console.error("Gemini agent proxy error:",upstream.status,data?.error?.message||"unknown");
-      return json(res,502,{error:"Gemini could not process the agent request. Check the server key and quota."});
+      const providerError=data?.error||{};
+      const providerMessage=String(providerError.message||"Unknown Gemini API error").slice(0,500);
+      const providerStatus=String(providerError.status||"").slice(0,80);
+      const providerCode=Number(providerError.code)||upstream.status;
+      console.error("Gemini agent proxy error:",JSON.stringify({http_status:upstream.status,code:providerCode,status:providerStatus,message:providerMessage,model:MODEL}));
+      const quotaError=upstream.status===429||providerStatus==="RESOURCE_EXHAUSTED";
+      const unavailable=upstream.status===404||providerStatus==="NOT_FOUND";
+      const message=unavailable
+        ?"The configured Gemini model "+MODEL+" is unavailable for this API key. Check model access in Google AI Studio."
+        :quotaError
+          ?"Gemini quota or rate limit reached for "+MODEL+". Check the model's quota and billing in Google AI Studio."
+          :"Gemini request failed ("+upstream.status+") for "+MODEL+": "+providerMessage;
+      return json(res,502,{error:message,model:MODEL,provider_status:upstream.status,provider_code:providerCode});
     }
     const candidate=data?.candidates?.[0];
     const parts=candidate?.content?.parts||[];
