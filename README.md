@@ -2,7 +2,7 @@
 
 **Open agent interface for evidence-based cyber investigations.**
 
-SentinelX lets analysts upload security logs, investigate their own cases and save findings. It exposes both a browser-based specialist agent network and an authenticated REST interface that compatible external agents can discover and call.
+SentinelX lets analysts upload security logs, investigate their own cases and save findings. It exposes a browser-executed agent network and an authenticated REST interface for compatible external integrations.
 
 ## What it does
 
@@ -10,18 +10,26 @@ SentinelX lets analysts upload security logs, investigate their own cases and sa
 - Private per-user cases and event records protected by Supabase row-level security.
 - CSV, JSON and JSONL evidence ingestion.
 - Account activity audit trail for successful sign-ins, sign-outs, page views, uploads and investigations.
-- Gemini 2.5 Flash investigation reports grounded in uploaded event records.
-- A browser agent network with log triage, evidence correlation, timeline reconstruction and report writing roles.
+- Gemini 3.5 Flash Lite investigation reports grounded in uploaded event records.
+- A browser-executed agent network with log triage, evidence correlation, timeline reconstruction and report writing roles.
 - An external REST API with capability discovery and an OpenAPI specification.
 
-## Open agent interface
+## Open Agentic Web interface
 
 - Discovery: `https://sentinelx-ebon.vercel.app/api/agent`
 - OpenAPI: `https://sentinelx-ebon.vercel.app/openapi.json`
 - Network definition: `https://sentinelx-ebon.vercel.app/sentinelx.network.json`
 - Browser agent manifest: `https://sentinelx-ebon.vercel.app/agent-manifest.json`
 
-External agents can call `POST /api/agent` with a Supabase user access token and one of four actions: `get_case`, `search_evidence`, `run_investigation`, or `save_report`. The account owner must explicitly provide an access token to the calling agent. Never expose the Supabase publishable key as a user credential or share a session token publicly.
+The vendored Open Agentic Web runtime executes the network in the visitor's browser. SentinelX uses publisher-funded inference through its authenticated Gemini router by default; visitors do not need to provide an API key. The runtime supports provider setup, but direct BYOK is not currently enabled in the published manifest. BYOK is optional rather than a prerequisite for publisher-funded inference.
+
+The agent network operates on the selected case loaded in the signed-in user's browser. Its local website actions read the selected case's events and can save an investigation report. Saving a report is a write to the authenticated user's private workspace; it does not perform actions on monitored systems.
+
+### External agent access and privacy
+
+The public bridge exposes only the read actions `get_incident_state` and `get_evidence`; it does not expose report-saving or other write actions. A compatible external agent can request a bridge read only through the runtime's visitor consent flow. The visitor should review the request before allowing case evidence to be shared with that external agent.
+
+The separate REST API requires a Supabase user access token explicitly supplied by the account owner. It checks the token with Supabase Auth and uses the user's token for database requests. Row-level security restricts results and writes to that user's cases. Never expose the Supabase publishable key as a user credential or share a session token publicly.
 
 Example request:
 
@@ -37,7 +45,7 @@ Content-Type: application/json
 }
 ```
 
-The API checks the token with Supabase Auth and uses the user's token for database requests. Row-level security restricts results and writes to that user's cases. The API is a REST integration, not a native MCP server; the manifest states this distinction explicitly.
+The REST API is a separate integration, not a native MCP server; the manifest states this distinction explicitly.
 
 ## Run locally
 
