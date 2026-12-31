@@ -1139,8 +1139,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   profileNameEl.value = selectedProfile?.name || "";
 
   const profileStorageText = canUseByokCookie()
-    ? "Saved setups are kept in this browser and mirrored to a local cookie, so they follow nsDeploy across localhost ports."
-    : "Saved setups are kept in this browser for this site.";
+    ? "Saved provider and model settings are kept in this browser and mirrored to a local cookie. API keys stay in this tab's session only."
+    : "Saved provider and model settings are kept in this browser. API keys stay in this tab's session only.";
 
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
