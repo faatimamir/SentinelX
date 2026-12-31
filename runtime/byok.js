@@ -1,10 +1,9 @@
 // byok.js - persistent browser-side BYOK profile storage.
 //
-// Keys never go in URLs. Profiles are stored in localStorage, and on loopback
-// hosts only we mirror them to a host cookie so settings follow nsDeploy across
-// localhost/127.0.0.1 ports. Do not enable cookie mirroring for non-local hosts:
-// cookies are sent to the serving host on every request. The setup applied in a
-// tab is also kept in that tab's sessionStorage, so other tabs cannot change it.
+// Keys never go in URLs, localStorage or cookies. Provider/model profiles are stored
+// in localStorage, and on loopback hosts mirrored to a host cookie so settings follow
+// nsDeploy across localhost ports. The active tab's key and applied setup stay in
+// sessionStorage; another tab cannot change them.
 
 import { normalizeModelName } from "./model.js";
 
