@@ -109,11 +109,12 @@ export function selectPeerRouter(callerRouter) {
 }
 
 export class Engine {
-  constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride } = {}) {
+  constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride, getAuthHeaders } = {}) {
     this.originUrl = (originUrl || (typeof location !== "undefined" ? location.origin : "")).replace(/\/$/, "");
     this.trace = trace || new TraceBus();
     this.sandboxWorkerUrl = sandboxWorkerUrl || "/runtime/sandbox-worker.js";
     this.byokKey = byokKey || "";
+    this.getAuthHeaders = typeof getAuthHeaders === "function" ? getAuthHeaders : null;
     this.routerOverride = routerOverride || "";
     this.modelOverride = normalizeModelName(arguments[0] && arguments[0].modelOverride);
     this.registry = new RemoteRegistry({ trace: this.trace });
@@ -284,7 +285,7 @@ export class Engine {
       publisherFunded = selected.publisherFunded;
     }
     // A publisher-funded router gets no visitor key, even when one is saved.
-    const llm = new LlmClient({ baseUrl: routerBase, apiKey: publisherFunded ? "" : this.byokKey, trace: this.trace, mock, publisherFunded });
+    const llm = new LlmClient({ baseUrl: routerBase, apiKey: publisherFunded ? "" : this.byokKey, trace: this.trace, mock, publisherFunded, getAuthHeaders: this.getAuthHeaders });
     return { network, bundleUrl, integrity, llm, hoconUrl, validation };
   }
 
