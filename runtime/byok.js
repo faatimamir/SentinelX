@@ -187,6 +187,10 @@ function removeSessionProfileKey(id) {
   if (!id) return;
   try { sessionStorage.removeItem(sessionProfileKeyName(id)); } catch {}
 }
+
+export function getByokProfileKey(profile) {
+  return profile?.key || loadSessionProfileKey(profile?.id) || "";
+}
 function saveByokStore(store) {
   const normalized = normalizeStore(store);
   // Persistent profiles retain provider, router and model only. API keys stay
