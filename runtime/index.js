@@ -55,7 +55,7 @@ export async function boot(rootSelector = "#app", opts = {}) {
     originUrl: siteBase,
     trace,
     sandboxWorkerUrl: opts.sandboxWorkerUrl || "/runtime/sandbox-worker.js",
-    byokKey: opts.byokKey || tabSetup.key,
+    byokKey: opts.byokKey ?? tabSetup.key,
     routerOverride: opts.router || tabSetup.router,
     modelOverride: opts.model || tabSetup.model,
     getAuthHeaders: opts.getAuthHeaders,
