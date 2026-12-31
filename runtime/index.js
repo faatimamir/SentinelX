@@ -56,8 +56,8 @@ export async function boot(rootSelector = "#app", opts = {}) {
     trace,
     sandboxWorkerUrl: opts.sandboxWorkerUrl || "/runtime/sandbox-worker.js",
     byokKey: opts.byokKey ?? tabSetup.key,
-    routerOverride: opts.router || tabSetup.router,
-    modelOverride: opts.model || tabSetup.model,
+    routerOverride: opts.router ?? tabSetup.router,
+    modelOverride: opts.model ?? tabSetup.model,
     getAuthHeaders: opts.getAuthHeaders,
   });
   // Select the agent loop: ?runner=langchain drives the LLM via LangChain.js
