@@ -1,10 +1,9 @@
 // byok.js - persistent browser-side BYOK profile storage.
 //
-// Keys never go in URLs. Profiles are stored in localStorage, and on loopback
-// hosts only we mirror them to a host cookie so settings follow nsDeploy across
-// localhost/127.0.0.1 ports. Do not enable cookie mirroring for non-local hosts:
-// cookies are sent to the serving host on every request. The setup applied in a
-// tab is also kept in that tab's sessionStorage, so other tabs cannot change it.
+// Keys never go in URLs, localStorage or cookies. Provider/model profiles are stored
+// in localStorage, and on loopback hosts mirrored to a host cookie so settings follow
+// nsDeploy across localhost ports. The active tab's key and applied setup stay in
+// sessionStorage; another tab cannot change them.
 
 import { normalizeModelName } from "./model.js";
 
@@ -25,7 +24,17 @@ const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", pro
 export function loadByokStore() {
   const local = readLocalStore();
   const cookie = readCookieStore();
-  return newerStore(local, cookie) || emptyStore();
+  const store = newerStore(local, cookie) || emptyStore();
+  // Migrate keys from older persistent profiles into this tab's session only.
+  let migrated = false;
+  for (const profile of store.profiles) {
+    if (profile.key) {
+      saveSessionProfileKey(profile.id, profile.key);
+      migrated = true;
+    }
+  }
+  if (migrated) saveByokStore(store);
+  return store;
 }
 
 export function getSelectedByokProfile(store = loadByokStore()) {
@@ -51,6 +60,7 @@ export function upsertByokProfile(profile, { select = true } = {}) {
     profiles,
   };
   saveByokStore(nextStore);
+  saveSessionProfileKey(id, next.key);
   return { store: nextStore, profile: next };
 }
 
@@ -161,16 +171,45 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
   if (router !== null) return { key, router: resolveByokRouter(router), model };
   if (looseKey) return { key: looseKey, router: "", model: "" };
   return {
-    key: savedProfile?.key || "",
+    key: savedProfile?.key || loadSessionProfileKey(savedProfile?.id) || "",
     router: resolveByokRouter(savedProfile?.router || ""),
     model: savedProfile?.model || "",
   };
 }
 
+function sessionProfileKeyName(id) { return `nsweb-byok-profile-key:${String(id || "")}`; }
+
+function saveSessionProfileKey(id, key) {
+  if (!id) return;
+  try {
+    if (key) sessionStorage.setItem(sessionProfileKeyName(id), key);
+    else sessionStorage.removeItem(sessionProfileKeyName(id));
+  } catch {}
+}
+
+function loadSessionProfileKey(id) {
+  if (!id) return "";
+  try { return sessionStorage.getItem(sessionProfileKeyName(id)) || ""; } catch { return ""; }
+}
+
+function removeSessionProfileKey(id) {
+  if (!id) return;
+  try { sessionStorage.removeItem(sessionProfileKeyName(id)); } catch {}
+}
+
+export function getByokProfileKey(profile) {
+  return profile?.key || loadSessionProfileKey(profile?.id) || "";
+}
 function saveByokStore(store) {
   const normalized = normalizeStore(store);
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(normalized)); } catch {}
-  writeCookieStore(normalized);
+  // Persistent profiles retain provider, router and model only. API keys stay
+  // in the active tab's sessionStorage, never in localStorage or cookies.
+  const safeStore = {
+    ...normalized,
+    profiles: normalized.profiles.map(({ key: _key, ...profile }) => profile),
+  };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(safeStore)); } catch {}
+  writeCookieStore(safeStore);
 }
 
 function readLocalStore() {

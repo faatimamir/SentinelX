@@ -11,6 +11,7 @@ import {
   canUseByokCookie,
   deleteByokProfile,
   getSelectedByokProfile,
+  getByokProfileKey,
   guessByokProfileName,
   loadByokStore,
   loadTabByokSetup,
@@ -33,94 +34,58 @@ import { isPublisherFundedRouter } from "./engine.js";
 import { trustedHtml } from "./trusted-types.js";
 
 export const AI_MODEL_SETTINGS_LABEL = "AI model settings";
-export const API_KEY_HELP_URL = "https://ai.google.dev/gemini-api/docs/api-key";
+export const API_KEY_HELP_URL = "https://github.com/cognizant-ai-labs/agentic-web#models-and-keys";
 export const API_KEY_PROVIDERS = [
-  // First, because sites built with the agentify-website skill use hosted Otari by default.
-  // Only hosted Otari keys start with "otk_". A self-hosted Otari's keys start with "tk-"
-  // and belong to the visitor's own Otari, so they are not matched here. The Connect with
-  // Otari button (otari-connect.js) gets a key without pasting.
   {
-    name: OtariConnect.NAME,
-    keyUrl: OtariConnect.KEYS_PAGE_URL,
-    router: OtariConnect.ROUTER,
-    model: OtariConnect.MODEL,
-    keyPrefixes: [OtariConnect.KEY_PREFIX],
-    accessNote: "Billing may be required",
-  },
-  // An otari.ai key belongs to one region, and the other region's gateway refuses it with
-  // HTTP 421. EU keys start with "otk_v1_eu_" and go to the EU gateway. This entry has no
-  // button, because visitors make keys for both regions on the same Otari dashboard.
-  {
-    name: OtariConnect.EU_NAME,
-    keyUrl: OtariConnect.KEYS_PAGE_URL,
-    router: OtariConnect.EU_ROUTER,
-    model: OtariConnect.MODEL,
-    keyPrefixes: [OtariConnect.EU_KEY_PREFIX],
-    accessNote: "Billing may be required",
-    button: false,
+    "name": "OpenAI",
+    "keyUrl": "https://platform.openai.com/api-keys",
+    "router": "https://api.openai.com/v1",
+    "model": "gpt-5.5",
+    "accessNote": "Billing may be required"
   },
   {
-    name: "Google AI Studio",
-    keyUrl: "https://aistudio.google.com/apikey",
-    router: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "models/gemini-3.8-flash",
-    // AI Studio now creates "AQ." keys; keys made earlier start with "AIza".
-    keyPrefixes: ["AIza", "AQ."],
-    accessNote: "Free tier",
+    "name": "Anthropic",
+    "keyUrl": "https://console.anthropic.com/settings/keys",
+    "router": "https://api.anthropic.com/v1",
+    "model": "claude-sonnet-4-6",
+    "accessNote": "Billing may be required; browser access depends on organization settings"
   },
   {
-    name: "Groq",
-    keyUrl: "https://console.groq.com/keys",
-    router: "https://api.groq.com/openai/v1",
-    model: "openai/gpt-oss-120b",
-    keyPrefixes: ["gsk_"],
-    accessNote: "Free tier",
-  },
-  // The Connect with OpenRouter button (openrouter-connect.js) gets a key without pasting.
-  // This entry is for a pasted OpenRouter key, and it lets the panel recognize either one.
-  {
-    name: OpenRouterConnect.NAME,
-    keyUrl: "https://openrouter.ai/settings/keys",
-    router: OpenRouterConnect.ROUTER,
-    model: OpenRouterConnect.MODEL,
-    keyPrefixes: [OpenRouterConnect.KEY_PREFIX],
-    accessNote: "Free tier",
+    "name": "Google AI Studio",
+    "keyUrl": "https://aistudio.google.com/apikey",
+    "router": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "models/gemini-3.8-flash",
+    "accessNote": "Free tier"
   },
   {
-    name: "OpenAI",
-    keyUrl: "https://platform.openai.com/api-keys",
-    router: "https://api.openai.com/v1",
-    model: "gpt-5.5",
-    keyPrefixes: ["sk-proj-", "sk-svcacct-"],
-    accessNote: "Billing may be required",
+    "name": "Mistral",
+    "keyUrl": "https://console.mistral.ai/api-keys/",
+    "router": "https://api.mistral.ai/openai/v1",
+    "model": "mistral-small-latest",
+    "accessNote": "Billing or trial credits may be required"
   },
   {
-    name: "Anthropic",
-    keyUrl: "https://console.anthropic.com/settings/keys",
-    router: "https://api.anthropic.com/v1",
-    model: "claude-sonnet-4-6",
-    keyPrefixes: ["sk-ant-"],
-    accessNote: "Billing may be required",
+    "name": "Groq",
+    "keyUrl": "https://console.groq.com/keys",
+    "router": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "accessNote": "Free tier"
   },
+  {
+    "name": "OpenRouter",
+    "keyUrl": "https://openrouter.ai/settings/keys",
+    "router": "https://openrouter.ai/api/v1",
+    "model": "openai/gpt-oss-120b:free",
+    "accessNote": "Free and paid models"
+  }
 ];
 
 // The provider whose longest prefix matches the key, so an Otari EU key finds the EU
 // entry and not the general "otk_" one.
-export function providerForApiKey(apiKey) {
-  const key = String(apiKey || "").trim();
-  let match = null;
-  let matchLength = 0;
-  for (const provider of API_KEY_PROVIDERS) {
-    for (const prefix of provider.keyPrefixes) {
-      if (key.startsWith(prefix) && prefix.length > matchLength) {
-        match = provider;
-        matchLength = prefix.length;
-      }
-    }
-  }
-  return match;
+export function providerForApiKey(_apiKey) {
+  // Provider selection is explicit; key contents are never used to choose a route.
+  return null;
 }
-
 // The providers shown as buttons in the settings panel.
 export function providerButtons() {
   return API_KEY_PROVIDERS.filter((provider) => provider.button !== false);
@@ -375,11 +340,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         <strong>Don't have an API key?</strong>
         <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
         <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
-        <p>Choose a provider below and create a key. Its recommended settings will be filled in for you.</p>
+        <p>Select your provider first, then create a key and paste it below. Your selection determines where requests are sent.</p>
         <div class="ns-key-providers">${providerLinksHtml}</div>
         <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
       </div>
-      <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
+      <label>AI provider <select id="ns-provider" required>
+  <option value="">Choose your provider</option>
+  <option value="custom">Custom OpenAI-compatible endpoint</option>
+  ${API_KEY_PROVIDERS.filter((provider) => provider.button !== false).map((provider) => `<option value="${escapeHtml(provider.name)}">${escapeHtml(provider.name)}</option>`).join("")}
+</select></label>
+<label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste the key for your selected provider" required aria-required="true"></label>
       <div class="ns-openrouter-key" hidden>
         <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
@@ -1097,6 +1067,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileNameEl = root.querySelector("#ns-profile-name");
   const routerEl = root.querySelector("#ns-router");
   const keyEl = root.querySelector("#ns-key");
+  const providerEl = root.querySelector("#ns-provider");
   const modelEl = root.querySelector("#ns-model");
   const modelOptionsEl = root.querySelector("#ns-model-options");
   const hintEl = root.querySelector("#ns-router-hint");
@@ -1162,14 +1133,15 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   keyEl.value = loadTabByokSetup(selectedProfile).key;
   // The provider whose settings the form holds. Another key from the same provider
   // does not fill in that provider's defaults again.
-  let formProvider = providerForApiKey(keyEl.value);
+  let formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === routerEl.value) || null;
+  if (providerEl) providerEl.value = formProvider?.name || (engine.routerOverride || selectedProfile?.router ? "custom" : "");
   OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
 
   const profileStorageText = canUseByokCookie()
-    ? "Saved setups are kept in this browser and mirrored to a local cookie, so they follow nsDeploy across localhost ports."
-    : "Saved setups are kept in this browser for this site.";
+    ? "Saved provider and model settings are kept in this browser and mirrored to a local cookie. API keys stay in this tab's session only."
+    : "Saved provider and model settings are kept in this browser. API keys stay in this tab's session only.";
 
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
@@ -1185,8 +1157,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const applyProfileToForm = (profile) => {
     if (!profile) return;
     profileNameEl.value = profile.name || "";
-    keyEl.value = profile.key || "";
-    formProvider = providerForApiKey(keyEl.value);
+    keyEl.value = getByokProfileKey(profile);
+    formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === resolveByokRouter(profile.router || "")) || null;
+    if (providerEl) providerEl.value = formProvider?.name || (profile.router ? "custom" : "");
     refreshKeyHelp();
     modelEl.value = profile.model || "";
     routerEl.value = resolveByokRouter(profile.router || "");
@@ -1261,6 +1234,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   };
   const applyProviderDefaults = (provider, message) => {
     formProvider = provider;
+    if (providerEl) providerEl.value = provider.name;
     routerEl.value = provider.router;
     modelEl.value = provider.model;
     profileNameEl.value = provider.name;
@@ -1301,6 +1275,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     // A send uses the applied setup.
     if (requireActiveKey) {
       if (engine.mockLLM) return false;
+      if (engine.byokKey && engine.byokKey !== "demo") return !engine.modelOverride || isPlaceholderModel(engine.modelOverride);
       if (engine.modelOverride) return isPlaceholderModel(engine.modelOverride);
       return !everyAgentHasModel;
     }
@@ -1310,7 +1285,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const nextRouter = byokRouter && isMockRouter(router) ? byokRouter : router;
     if (isMockRouter(nextRouter)) return false;
     if (model) return isPlaceholderModel(model);
-    return !everyAgentHasModel;
+    return true;
   };
   // The Model field is inside the collapsed advanced settings, so open them before focusing it.
   const focusModelField = () => {
@@ -1372,48 +1347,49 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     focusModelField();
     return false;
   };
-  // Put back the site's own settings in place of those a provider's key filled in,
-  // leaving any field the visitor has changed.
-  const clearProviderDefaults = (provider) => {
-    if (routerEl.value.trim() === provider.router) routerEl.value = byokRouter || mockUrl;
-    if (modelEl.value.trim() === provider.model) modelEl.value = "";
-    if (profileNameEl.value.trim() === provider.name) profileNameEl.value = "";
-    formProvider = null;
-  };
-  // The page cannot tell which provider an unrecognized key is for, so the visitor checks
-  // the Provider URL, and enters a model when the site needs one.
-  const unrecognizedKeyMessage = () => {
-    const needsModel = !everyAgentHasModel && !modelEl.value.trim();
-    return "The page can't tell which provider this key is for. Check the Provider URL, "
-      + (needsModel ? "enter a model your provider supports in the Model field, " : "")
-      + "then select Save and start.";
-  };
-  // A key from a newly detected provider fills in that provider's settings, so editing
-  // the key keeps a model or router the visitor chose. Any other key entered against
-  // the mock router switches it to the real proxy.
+  // Provider choice is explicit. Pasting or editing a key never changes its route.
   keyEl.addEventListener("input", () => {
-    const key = keyEl.value.trim();
-    const provider = providerForApiKey(key);
-    if (provider && provider !== formProvider) {
-      applyProviderDefaults(provider, `${provider.name} key detected. Recommended settings are ready.`);
-    } else if (!provider && key) {
-      // Another provider's settings must not stay with this key, and a real key never goes
-      // to the mock. Then show the Provider URL and Model fields and ask for a check.
-      if (formProvider) clearProviderDefaults(formProvider);
-      if (byokRouter && isMockRouter(routerEl.value.trim())) routerEl.value = byokRouter;
-      // An unknown key must not go to the router this site pays for. An empty box means
-      // "use the configured default", which with a key is byok_router.
-      if (isPublisherFundedRouter(manifest, routerEl.value.trim())) routerEl.value = "";
-      root.querySelector(".ns-settings-advanced").open = true;
-      setProfileHint(unrecognizedKeyMessage());
-    } else if (!key && needsByok) {
-      setProfileHint(setupMessage, "warn");
-    }
     if (profileEl.value && selectedProfile?.key !== keyEl.value.trim()) profileEl.value = "";
     refreshKeyHelp();
     refreshHint();
   });
-  routerEl.addEventListener("input", refreshHint);
+  providerEl?.addEventListener("change", () => {
+    if (providerEl.value === "custom") {
+      formProvider = null;
+      keyEl.value = "";
+      routerEl.value = "";
+      modelEl.value = "";
+      profileNameEl.value = "Custom provider";
+      profileEl.value = "";
+      refreshKeyHelp();
+      refreshHint();
+      setProfileHint("Enter an OpenAI-compatible endpoint URL and a model it supports.");
+      root.querySelector(".ns-settings-advanced").open = true;
+      routerEl.focus();
+      return;
+    }
+    const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === providerEl.value);
+    if (!provider) return;
+    if (formProvider && formProvider.name !== provider.name) {
+      keyEl.value = "";
+      refreshKeyHelp();
+    }
+    applyProviderDefaults(provider, provider.name + " selected. Create a key with this provider, then paste it above.");
+    root.querySelector(".ns-settings-advanced").open = true;
+  });
+  routerEl.addEventListener("input", () => {
+    const matching = API_KEY_PROVIDERS.find((provider) => provider.router === routerEl.value.trim());
+    if (matching) {
+      formProvider = matching;
+      if (providerEl) providerEl.value = matching.name;
+    } else if (formProvider && routerEl.value.trim() !== formProvider.router) {
+      formProvider = null;
+      if (providerEl) providerEl.value = "custom";
+      keyEl.value = "";
+      refreshKeyHelp();
+    }
+    refreshHint();
+  });
   modelEl.addEventListener("input", () => {
     const normalized = normalizeModelName(modelEl.value);
     if (normalized !== modelEl.value.trim() && normalized) modelEl.value = normalized;
@@ -1425,9 +1401,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     link.addEventListener("click", () => {
       const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === link.dataset.nsProvider);
       if (!provider) return;
-      // A key recognized as another provider's must not be sent to this provider.
-      const keyProvider = providerForApiKey(keyEl.value.trim());
-      if (keyProvider && keyProvider !== provider) keyEl.value = "";
+      if (formProvider && formProvider.name !== provider.name) keyEl.value = "";
+      if (providerEl) providerEl.value = provider.name;
       refreshKeyHelp();
       applyProviderDefaults(provider, `${provider.name} selected. Create a key in the new tab, then paste it here.`);
     });
@@ -1490,6 +1465,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const key = keyEl.value.trim();
     const model = normalizeModelName(modelEl.value);
     modelEl.value = model;
+    if (!formProvider && providerEl?.value !== "custom") {
+      setProfileHint("Choose an AI provider before entering your API key.", "warn");
+      providerEl?.focus();
+      return;
+    }
+    if (providerEl?.value === "custom" && !routerEl.value.trim()) {
+      setProfileHint("Enter the custom OpenAI-compatible endpoint URL before continuing.", "warn");
+      root.querySelector(".ns-settings-advanced").open = true;
+      routerEl.focus();
+      return;
+    }
     if (!key) {
       setProfileHint("API key is required. Paste your key above to continue.", "warn");
       root.querySelector(".ns-settings").open = true;
