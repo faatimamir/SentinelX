@@ -113,3 +113,11 @@
  .history-content,.agent-section>.assistant-section{padding-left:12px;padding-right:12px}
  .simple-main footer{display:grid;gap:7px}
 }
+
+
+/* Keep the specialist assistant focused on chat, not provider setup */
+#agent-app [data-ns-slot="header"],
+#agent-app [data-ns-slot="agents"],
+#agent-app [data-ns-slot="settings"]{display:none!important}
+#agent-app [data-ns-slot="chat"]{min-width:0}
+.agent-section[hidden],.results-panel[hidden],.selected-files[hidden]{display:none!important}
