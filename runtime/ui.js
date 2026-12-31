@@ -82,8 +82,7 @@ export const API_KEY_PROVIDERS = [
 // The provider whose longest prefix matches the key, so an Otari EU key finds the EU
 // entry and not the general "otk_" one.
 export function providerForApiKey(_apiKey) {
-  // Deliberately do not infer a provider from key contents. The visitor chooses
-  // the provider in the settings panel before entering a key.
+  // Provider selection is explicit; key contents are never used to choose a route.
   return null;
 }
 // The providers shown as buttons in the settings panel.
@@ -1156,7 +1155,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const applyProfileToForm = (profile) => {
     if (!profile) return;
     profileNameEl.value = profile.name || "";
-    keyEl.value = profile.key || "";
+    keyEl.value = loadTabByokSetup(profile).key || "";
     formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === resolveByokRouter(profile.router || "")) || null;
     if (providerEl) providerEl.value = formProvider?.name || "";
     refreshKeyHelp();
