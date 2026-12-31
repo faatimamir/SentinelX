@@ -37,11 +37,11 @@ async function selectCase(id,logView=true){
 }
 
 function renderReport(r){if(!r)return;$("report-state").textContent="SAVED REPORT";const findings=Array.isArray(r.findings)?r.findings:[];$("report-content").className="report-body";$("report-content").innerHTML='<h4>'+escapeHtml(r.title)+'</h4><p>'+escapeHtml(r.summary)+'</p><h4>Findings</h4><ul>'+findings.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p><b>Limitations:</b> '+escapeHtml(r.limitations)+'</p><small>'+escapeHtml(r.created_at)+'</small><button class="secondary-btn" id="export-report">Export report</button>';$("export-report").addEventListener("click",()=>{const blob=new Blob([r.title+"\n\n"+r.summary+"\n\nFindings\n"+findings.map(x=>"- "+x).join("\n")+"\n\nLimitations\n"+r.limitations],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sentinelx-report.txt";a.click();URL.revokeObjectURL(a.href);track("report_exported",{report_id:r.id});});}
-async function loadActivity(){const data=await api("/api/activity");const items=data.activity||[];$("metric-activity").textContent=items.length;$("activity-list").innerHTML=items.length?items.slice(0,20).map(x=>'<div class="activity-row"><b>'+escapeHtml(x.event_type.replaceAll("_"," "))+'</b><small>'+new Date(x.occurred_at).toLocaleString()+'</small></div>').join(""):'<div class="empty-state">Activity will appear here as you use SentinelX.</div>';}
 async function uploadCase(e){
  e.preventDefault();
  const button=$("upload-btn"),files=[...$("event-file").files];
  if(!files.length)return;
+ if(files.length>30){$("upload-message").textContent="Choose up to 30 files per investigation.";return;}
  button.disabled=true;$("upload-message").textContent="Reading and validating "+files.length+" file(s)…";
  try{
   const parsedFiles=[];let total=0;
