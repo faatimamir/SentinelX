@@ -75,7 +75,7 @@ export default async function handler(req,res) {
     if (!events.length || events.length > MAX_EVENTS || !events.every(validEvent)) return response(res,400,{error:"Upload must contain between 1 and "+MAX_EVENTS+" valid event objects."});
     if (files.reduce((sum,file)=>sum+file.event_count,0)!==events.length) return response(res,400,{error:"The file event totals do not match the uploaded evidence."});
     const filename = files.map(file=>file.filename).join(", ").slice(0,2000);
-    const format = new Set(files.map(file=>file.format)).size===1?files[0].format:"mixed";
+    const format = files.length===1?files[0].format:"json";
 
     const cases = await db(user,"sentinelx_cases?select=id,title,source_filename,source_format,status,event_count,created_at",{
       method:"POST",headers:{Prefer:"return=representation"},
