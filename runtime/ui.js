@@ -81,21 +81,11 @@ export const API_KEY_PROVIDERS = [
 
 // The provider whose longest prefix matches the key, so an Otari EU key finds the EU
 // entry and not the general "otk_" one.
-export function providerForApiKey(apiKey) {
-  const key = String(apiKey || "").trim();
-  let match = null;
-  let matchLength = 0;
-  for (const provider of API_KEY_PROVIDERS) {
-    for (const prefix of provider.keyPrefixes) {
-      if (key.startsWith(prefix) && prefix.length > matchLength) {
-        match = provider;
-        matchLength = prefix.length;
-      }
-    }
-  }
-  return match;
+export function providerForApiKey(_apiKey) {
+  // Deliberately do not infer a provider from key contents. The visitor chooses
+  // the provider in the settings panel before entering a key.
+  return null;
 }
-
 // The providers shown as buttons in the settings panel.
 export function providerButtons() {
   return API_KEY_PROVIDERS.filter((provider) => provider.button !== false);
@@ -1384,9 +1374,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     link.addEventListener("click", () => {
       const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === link.dataset.nsProvider);
       if (!provider) return;
-      // A key recognized as another provider's must not be sent to this provider.
-      const keyProvider = providerForApiKey(keyEl.value.trim());
-      if (keyProvider && keyProvider !== provider) keyEl.value = "";
+      if (formProvider && formProvider.name !== provider.name) keyEl.value = "";
+      if (providerEl) providerEl.value = provider.name;
       refreshKeyHelp();
       applyProviderDefaults(provider, `${provider.name} selected. Create a key in the new tab, then paste it here.`);
     });
