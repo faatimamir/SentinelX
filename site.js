@@ -15,7 +15,7 @@ try {
     }
   });
   status.textContent = result.engine.publisherFundedLLM
-    ? "Agent network ready. SentinelX is using its server-configured Gemini provider."
+    ? "Agent network ready. You can use the site default or configure your own AI provider."
     : "Agent network loaded. Sign in to start an investigation.";
 } catch (error) {
   console.error("SentinelX agent runtime failed to load:", error);
