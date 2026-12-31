@@ -51,6 +51,7 @@ export function upsertByokProfile(profile, { select = true } = {}) {
     profiles,
   };
   saveByokStore(nextStore);
+  saveSessionProfileKey(id, next.key);
   return { store: nextStore, profile: next };
 }
 
@@ -161,12 +162,31 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
   if (router !== null) return { key, router: resolveByokRouter(router), model };
   if (looseKey) return { key: looseKey, router: "", model: "" };
   return {
-    key: savedProfile?.key || "",
+    key: savedProfile?.key || loadSessionProfileKey(savedProfile?.id) || "",
     router: resolveByokRouter(savedProfile?.router || ""),
     model: savedProfile?.model || "",
   };
 }
 
+function sessionProfileKeyName(id) { return `nsweb-byok-profile-key:${String(id || "")}`; }
+
+function saveSessionProfileKey(id, key) {
+  if (!id) return;
+  try {
+    if (key) sessionStorage.setItem(sessionProfileKeyName(id), key);
+    else sessionStorage.removeItem(sessionProfileKeyName(id));
+  } catch {}
+}
+
+function loadSessionProfileKey(id) {
+  if (!id) return "";
+  try { return sessionStorage.getItem(sessionProfileKeyName(id)) || ""; } catch { return ""; }
+}
+
+function removeSessionProfileKey(id) {
+  if (!id) return;
+  try { sessionStorage.removeItem(sessionProfileKeyName(id)); } catch {}
+}
 function saveByokStore(store) {
   const normalized = normalizeStore(store);
   // Persistent profiles retain provider, router and model only. API keys stay
