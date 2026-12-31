@@ -29,6 +29,7 @@ async function selectCase(id,logView=true){
  const data=await api("/api/cases?id="+encodeURIComponent(id));
  selectedCase=data.case;selectedEvents=data.events||[];currentReports=data.reports||[];
  $("results-panel").hidden=false;
+ $("agent-section").hidden=false;
  $("selected-evidence").hidden=false;
  $("selected-title").textContent=selectedCase.title;
  const sourceFiles=Array.isArray(selectedCase.metadata?.files)?selectedCase.metadata.files:[];
