@@ -11,6 +11,7 @@ import {
   canUseByokCookie,
   deleteByokProfile,
   getSelectedByokProfile,
+  getByokProfileKey,
   guessByokProfileName,
   loadByokStore,
   loadTabByokSetup,
@@ -1155,7 +1156,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const applyProfileToForm = (profile) => {
     if (!profile) return;
     profileNameEl.value = profile.name || "";
-    keyEl.value = loadTabByokSetup(profile).key || "";
+    keyEl.value = getByokProfileKey(profile);
     formProvider = API_KEY_PROVIDERS.find((provider) => provider.router === resolveByokRouter(profile.router || "")) || null;
     if (providerEl) providerEl.value = formProvider?.name || "";
     refreshKeyHelp();
