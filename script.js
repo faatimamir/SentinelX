@@ -87,7 +87,7 @@ async function investigate(){
  $("report-state").textContent="ANALYZING";
  $("report-subtitle").textContent="SentinelX is reviewing your combined evidence.";
  $("report-content").className="empty-state report-loading";
- $("report-content").textContent="Analyzing "+selectedEvents.length.toLocaleString()+" events with Gemini. This may take a little while…";
+ $("report-content").textContent="Analyzing "+selectedEvents.length.toLocaleString()+" events. This may take a little while…";
  $("result-summary").hidden=false;
  $("result-summary").textContent="Reviewing "+selectedEvents.length.toLocaleString()+" events across "+(selectedCase.metadata?.files?.length||1)+" file(s)…";
  await track("investigation_started",{case_id:selectedCase.id});
