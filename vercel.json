@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/agent-llm/chat/completions",
+      "destination": "/api/agent-llm"
+    },
+    {
       "source": "/sentinelx",
       "destination": "/"
     }
