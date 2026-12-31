@@ -2,9 +2,6 @@ import { requireDemoSession, db, DEMO_OWNER_ID } from "./_lib/demo-auth.mjs";
 
 const MODEL="gemini-2.5-flash";
 function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data));}
-function cfg(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Supabase config missing");return{url:url.replace(/\/$/,""),key};}
-async function auth(req){const a=req.headers.authorization||"";if(!a.startsWith("Bearer "))return null;const token=a.slice(7),{url,key}=cfg();const r=await fetch(url+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}});if(!r.ok)return null;const u=await r.json();return u?.id?{id:u.id,token}:null;}
-async function db(path,options={}){const{url,key}=cfg();const r=await fetch(url+"/rest/v1/"+path,{...options,headers:{apikey:key,Authorization:"Bearer "+user.token,"Content-Type":"application/json",...(options.headers||{})}});const t=await r.text();if(!r.ok)throw new Error("Database error "+r.status+": "+t.slice(0,300));return t?JSON.parse(t):null;}
 export default async function handler(req,res){
  if(req.method!=="POST")return send(res,405,{error:"Method not allowed."});
  try{
@@ -48,5 +45,5 @@ export default async function handler(req,res){
   const runRows=await db("sentinelx_runs?select=id,case_id,status,model,request,result,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,owner_id:DEMO_OWNER_ID,status:"complete",model:MODEL,request,result})});
   const run=runRows?.[0];const reports=await db("sentinelx_case_reports?select=id,case_id,run_id,title,summary,findings,limitations,created_at",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({case_id:caseId,run_id:run?.id||null,owner_id:DEMO_OWNER_ID,title:result.title,summary:result.summary,findings:result.findings,limitations:result.limitations})});
   return send(res,200,{ok:true,model:MODEL,run,report:reports?.[0],analysis:result});
- }catch(e){console.error("Investigation API",e);return send(res,500,{error:"Investigation failed. Check your account, case ownership and server configuration."});}
+ }catch(e){console.error("Investigation API",e);return send(res,500,{error:"Investigation failed. Check the demo session and server configuration."});}
 }
