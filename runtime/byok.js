@@ -25,7 +25,17 @@ const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", pro
 export function loadByokStore() {
   const local = readLocalStore();
   const cookie = readCookieStore();
-  return newerStore(local, cookie) || emptyStore();
+  const store = newerStore(local, cookie) || emptyStore();
+  // Migrate keys from older persistent profiles into this tab's session only.
+  let migrated = false;
+  for (const profile of store.profiles) {
+    if (profile.key) {
+      saveSessionProfileKey(profile.id, profile.key);
+      migrated = true;
+    }
+  }
+  if (migrated) saveByokStore(store);
+  return store;
 }
 
 export function getSelectedByokProfile(store = loadByokStore()) {
